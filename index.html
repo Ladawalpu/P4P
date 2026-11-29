@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P4P Anes รายบุคคล</title>
+<meta name="theme-color" content="#1F8A3B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="P4P รายบุคคล">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coral:#1F8A3B; --sun:#FFC414; --teal:#C98A00; --leaf:#1F8A3B; --ink:#173326; --muted:#66756b;
+  --bg:#FFFBEA; --card:#ffffff; --line:#EFE6C8; --cat:#1F8A3B;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:'IBM Plex Sans Thai',Sarabun,Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.45}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,select{font:inherit}
+.screen{display:none;min-height:100%}
+.screen.on{display:block}
+.wrap{max-width:560px;margin:0 auto}
+
+/* ---------- HOME ---------- */
+#scr-home{background:radial-gradient(120% 70% at 50% 0%,#FFEFA8 0%,var(--bg) 60%)}
+.home{padding:40px 22px calc(30px + var(--safe-b));text-align:center}
+.home .logo{width:150px;height:150px;object-fit:contain;filter:drop-shadow(0 12px 18px rgba(31,138,59,.25));animation:bob 3.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.home h1{margin:14px 0 2px;font-size:28px;letter-spacing:.2px}
+.home h1 span{color:var(--coral)}
+.home .sub{color:var(--muted);margin:0 0 30px}
+.rolecard{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--card);border-radius:20px;padding:18px;margin:0 0 14px;
+  box-shadow:0 2px 0 var(--line),0 8px 24px rgba(29,43,54,.06);border:2px solid transparent;transition:transform .12s,border-color .12s}
+.rolecard:active{transform:scale(.98)}
+.rolecard .ic{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;color:#fff}
+.rolecard b{display:block;font-size:19px}
+.rolecard small{color:var(--muted)}
+.rolecard .go{margin-left:auto;font-size:22px;color:#c9bfb2}
+.rolecard.rn .ic{background:var(--coral)} .rolecard.rn:hover{border-color:var(--coral)}
+.rolecard.pn .ic{background:var(--teal)}  .rolecard.pn:hover{border-color:var(--teal)}
+.foot{margin-top:26px;font-size:12px;color:#a59a8c}
+.demo-badge{display:inline-block;margin-top:10px;background:#fff3c4;color:#8a6a00;border-radius:99px;padding:3px 12px;font-size:12px}
+
+/* ---------- LOGIN ---------- */
+.lhead{padding:18px 18px 22px;color:#fff;border-radius:0 0 26px 26px;background:var(--rc,var(--coral))}
+.lhead .back{font-size:15px;opacity:.9;padding:6px 0}
+.lhead h2{margin:8px 0 0;font-size:22px}
+.lhead p{margin:2px 0 0;opacity:.9}
+.lbody{padding:16px 16px calc(24px + var(--safe-b))}
+.search{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;margin-bottom:10px}
+.search:focus,.field:focus{outline:none;border-color:var(--rc,var(--coral))}
+.names{background:#fff;border-radius:16px;border:1px solid var(--line);max-height:42vh;overflow:auto}
+.names button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid #f5efe7}
+.names button:last-child{border-bottom:0}
+.names button .av{width:32px;height:32px;border-radius:50%;background:#f3f0de;display:grid;place-items:center;font-weight:600;color:var(--muted);flex:none}
+.names button.sel{background:#eef8ef}
+.names button.sel .av{background:var(--rc,var(--coral));color:#fff}
+.names .new{margin-left:auto;font-size:11px;color:#b08a00;background:#fff3c4;border-radius:99px;padding:1px 8px}
+.pinbox{margin-top:16px;background:#fff;border-radius:18px;padding:16px;border:1px solid var(--line);display:none}
+.pinbox.on{display:block}
+.pinbox h3{margin:0 0 4px;font-size:17px}
+.pinbox .hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+.field{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);margin-bottom:10px;background:#fffdf9}
+.pin{letter-spacing:10px;text-align:center;font-size:22px;font-weight:600}
+.btn{display:block;width:100%;padding:14px;border-radius:14px;background:var(--rc,var(--coral));color:#fff;font-weight:600;font-size:16px}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:#f4ede4;color:var(--ink)}
+.err{color:#c0392b;font-size:13px;min-height:18px;margin:2px 0 8px}
+
+/* ---------- MAIN ---------- */
+#scr-main{padding-bottom:calc(140px + var(--safe-b))}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,251,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .row{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.topbar img{width:38px;height:38px;object-fit:contain}
+.topbar .who{min-width:0}
+.topbar .who b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;color:#fff;background:var(--coral)}
+.chip.pn{background:var(--teal)}
+.iconbtn{margin-left:auto;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px}
+.iconbtn:active{background:#f1e7da}
+
+.datebar{display:flex;align-items:center;gap:6px;padding:6px 12px 10px}
+.datebar .nav{width:40px;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:20px}
+.datebar .nav:disabled{opacity:.3}
+.datebtn{flex:1;height:44px;border-radius:12px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+.datebtn .cal{font-size:18px}
+.datebtn .tag{font-size:11px;font-weight:500;color:#fff;background:var(--leaf);border-radius:99px;padding:1px 8px}
+.datebtn .tag.back{background:#b0763a}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;scroll-snap-align:start;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;background:#fff;border:2px solid var(--c);color:var(--c);font-weight:600;white-space:nowrap;position:relative;transition:background .15s,color .15s}
+.tab .k{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:var(--c);color:#fff;font-size:12px}
+.tab.on{background:var(--c);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--c) 40%,transparent)}
+.tab.on .k{background:#fff;color:var(--c)}
+.tab .n{position:absolute;top:-6px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center}
+
+.offrow{margin:0 12px 10px;display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed #d9cbb8;border-radius:14px;padding:10px 12px;font-size:14px}
+.offrow input{width:20px;height:20px;accent-color:var(--ink)}
+.offrow.on{background:#3a4650;color:#fff;border-style:solid;border-color:#3a4650}
+
+.panel{margin:0 12px;border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 20px rgba(29,43,54,.05);border-top:6px solid var(--cat)}
+.panel.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
+.phead{padding:14px 16px 10px;background:color-mix(in srgb,var(--cat) 9%,#fff)}
+.phead h3{margin:0;font-size:17px;color:var(--cat)}
+.phead small{color:var(--muted)}
+.phead .ptot{float:right;text-align:right;font-weight:700;color:var(--cat)}
+.phead .ptot small{display:block;font-weight:400}
+.subhead{padding:10px 16px 6px;font-size:12.5px;color:var(--muted);font-weight:600;background:#fcfaf7;border-top:1px solid #f3ede5}
+.item{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;border-top:1px solid #f3ede5;border-left:4px solid transparent}
+.item.has{border-left-color:var(--cat);background:color-mix(in srgb,var(--cat) 5%,#fff)}
+.item .info{flex:1;min-width:0}
+.item .nm{font-size:14.5px}
+.item .nm .code{font-weight:700;color:var(--cat);margin-right:4px}
+.item .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.item .meta .cap{color:#a35d00;background:#fff1d6;border-radius:6px;padding:0 5px;margin-left:4px}
+.item .sum{font-size:12px;font-weight:600;color:var(--cat);margin-top:2px}
+.stepper{display:flex;align-items:center;flex:none;background:#f7f2ec;border-radius:12px;padding:3px}
+.stepper button{width:36px;height:36px;border-radius:10px;font-size:20px;font-weight:600;color:var(--cat)}
+.stepper button:active{background:#fff}
+.stepper input{width:42px;height:36px;border:0;background:transparent;text-align:center;font-weight:700;font-size:16px;-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.item.has .stepper{background:var(--cat)}
+.item.has .stepper button,.item.has .stepper input{color:#fff}
+.rule{font-size:12.5px;color:#6b5a45;background:#fff8e6;padding:10px 16px;border-top:1px solid #f3ede5}
+
+.savebar{position:fixed;left:0;right:0;bottom:calc(60px + var(--safe-b));z-index:30;padding:0 12px}
+.savebar .in{max-width:536px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.savebar .tot small{display:block;font-size:11.5px;opacity:.7}
+.savebar .tot b{font-size:20px}
+.savebar .btn{width:auto;margin-left:auto;padding:12px 20px;background:#2f5a3f;color:#d9f2df}
+.savebar .btn.dirty{background:var(--sun);color:var(--ink);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,196,20,.35)}}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+.bottomnav .in{max-width:560px;margin:0 auto;display:flex}
+.bottomnav button{flex:1;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);gap:2px}
+.bottomnav button span{font-size:20px}
+.bottomnav button.on{color:var(--coral);font-weight:600}
+
+/* summary */
+.sumwrap{padding:4px 12px}
+.monthnav{display:flex;align-items:center;gap:6px;margin:4px 0 12px}
+.monthnav b{flex:1;text-align:center;font-size:17px}
+.bigcard{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#17702F,#1F8A3B 45%,#E0A800);position:relative;overflow:hidden}
+.bigcard img{position:absolute;right:-10px;bottom:-14px;width:110px;opacity:.5;transform:rotate(-12deg)}
+.bigcard small{opacity:.9}
+.bigcard .v{font-size:38px;font-weight:700;line-height:1.1;margin:4px 0}
+.bigcard .row{display:flex;gap:16px;font-size:13px;opacity:.95}
+.card{background:#fff;border-radius:18px;padding:14px 16px;margin-top:12px;border:1px solid var(--line)}
+.card h4{margin:0 0 10px;font-size:15px}
+.bar{margin:8px 0}
+.bar .lab{display:flex;justify-content:space-between;font-size:13px}
+.bar .tr{height:10px;border-radius:99px;background:#f3ede5;overflow:hidden;margin-top:3px}
+.bar .tr i{display:block;height:100%;border-radius:99px}
+.daylist button{display:flex;width:100%;align-items:center;padding:10px 2px;border-bottom:1px solid #f5efe7;text-align:left}
+.daylist button:last-child{border-bottom:0}
+.daylist .d{width:62px;color:var(--muted);font-size:13px}
+.daylist .p{margin-left:auto;font-weight:600}
+.daylist .offp{margin-left:auto;font-size:12px;color:#fff;background:#7a8690;border-radius:99px;padding:1px 9px}
+.toplist div{display:flex;gap:8px;font-size:13.5px;padding:6px 0;border-bottom:1px solid #f5efe7}
+.toplist div:last-child{border-bottom:0}
+.toplist .q{margin-left:auto;color:var(--muted);white-space:nowrap}
+.empty{color:var(--muted);text-align:center;padding:16px;font-size:14px}
+
+/* modal / calendar */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(29,43,54,.45);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:560px;background:#fff;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + var(--safe-b));animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sheet h3{margin:0 0 10px}
+.calhead{display:flex;align-items:center;margin-bottom:8px}
+.calhead b{flex:1;text-align:center;font-size:17px}
+.calhead button{width:40px;height:40px;border-radius:12px;background:#f7f2ec;font-size:18px}
+.calhead button:disabled{opacity:.3}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .wd{font-size:12px;color:var(--muted);padding:4px 0}
+.grid .wd.sun{color:var(--coral)}
+.grid button{aspect-ratio:1;border-radius:12px;position:relative;font-weight:500;background:#fbf8f4}
+.grid button:disabled{color:#cfc6bb;background:transparent}
+.grid button.today{box-shadow:inset 0 0 0 2px var(--coral)}
+.grid button.sel{background:var(--coral);color:#fff}
+.grid button i{position:absolute;left:50%;bottom:5px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--sun)}
+.grid button i.off{background:#9aa5ad}
+.grid button.sel i{background:#fff}
+.legend{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--muted);margin:10px 0}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:4px}
+.legend i.off{background:#9aa5ad}
+.legend i.ring{background:none;box-shadow:inset 0 0 0 2px var(--coral);border-radius:3px}
+.row2{display:flex;gap:10px;margin-top:8px}
+.menu button{display:flex;gap:12px;width:100%;padding:14px 6px;border-bottom:1px solid #f5efe7;text-align:left;font-size:15px}
+
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-120%);z-index:90;background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .25s}
+.toast.on{transform:translate(-50%,0)}
+.toast.ok{background:#1F8A3B} .toast.warn{background:#b8640b} .toast.err{background:#c0392b}
+.loading{position:fixed;inset:0;z-index:80;background:rgba(255,248,239,.6);display:none;place-items:center}
+.loading.on{display:grid}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid #d6ecd9;border-top-color:var(--coral);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="scr-home" class="screen">
+  <div class="home wrap">
+    <img class="logo" src="icons/logo.png" alt="P4P">
+    <h1>P4P <span>รายบุคคล</span></h1>
+    <p class="sub">บันทึกแต้มภาระงาน · กลุ่มงานการพยาบาลวิสัญญี</p>
+    <button class="rolecard rn" data-role="RN">
+      <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M12 9v5M9.5 11.5h5"/></svg></div>
+      <div><b>วิสัญญีพยาบาล</b><small>หมวด A–H · คะแนนตามเกณฑ์ใหม่</small></div><span class="go">›</span>
+    </button>
+    <button class="rolecard pn" data-role="PN">
+      <div class="ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="7" r="3.2"/><path d="M3.5 20a5.5 5.5 0 0 1 11 0"/><path d="M17 8v6M14 11h6"/></svg></div>
+      <div><b>ผู้ช่วยวิสัญญี</b><small>งานผู้ป่วย · อุปกรณ์ · บริการ · ธุรการ · Supply</small></div><span class="go">›</span>
+    </button>
+    <div id="demoBadge"></div>
+    <div class="foot">รพ.มหาราชนครศรีธรรมราช · v1.0</div>
+  </div>
+</section>
+
+<!-- ============ LOGIN ============ -->
+<section id="scr-login" class="screen">
+  <div class="lhead"><div class="wrap">
+    <button class="back" id="btnBackHome">‹ กลับ</button>
+    <h2 id="lTitle">วิสัญญีพยาบาล</h2>
+    <p>เลือกชื่อของคุณ แล้วใส่ PIN</p>
+  </div></div>
+  <div class="lbody wrap">
+    <input class="search" id="nameSearch" placeholder="🔍 ค้นหาชื่อ..." autocomplete="off">
+    <div class="names" id="nameList"></div>
+    <div class="pinbox" id="pinLogin">
+      <h3 id="plName"></h3>
+      <p class="hint">ใส่ PIN ของคุณ (ตัวเลข 4–6 หลัก)</p>
+      <input class="field pin" id="pinIn" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">
+      <div class="err" id="pinErr"></div>
+      <button class="btn" id="btnLogin">เข้าสู่ระบบ</button>
+      <p class="hint" style="margin:10px 0 0;text-align:center">ลืม PIN? แจ้งผู้ดูแลระบบให้รีเซ็ต</p>
+    </div>
+    <div class="pinbox" id="pinReg">
+      <h3 id="prName"></h3>
+      <p class="hint">ใช้งานครั้งแรก — ตั้ง PIN ส่วนตัว และใส่ Gmail สำหรับรับแจ้งเตือนเวลา 18:00 น.</p>
+      <input class="field pin" id="regPin1" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="new-password">
+      <input class="field pin" id="regPin2" type="password" inputmode="numeric" maxlength="6" placeholder="ยืนยัน" autocomplete="new-password">
+      <input class="field" id="regEmail" type="email" inputmode="email" placeholder="อีเมล Gmail (เช่น name@gmail.com)" autocomplete="email">
+      <div class="err" id="regErr"></div>
+      <button class="btn" id="btnReg">ตั้ง PIN และเริ่มใช้งาน</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MAIN ============ -->
+<section id="scr-main" class="screen">
+  <div class="topbar"><div class="wrap">
+    <div class="row">
+      <img src="icons/logo.png" alt="">
+      <div class="who"><b id="uName">-</b><span class="chip" id="uRole">-</span></div>
+      <button class="iconbtn" id="btnMenu" aria-label="เมนู">⋮</button>
+    </div>
+    <div class="datebar" id="dateBar">
+      <button class="nav" id="dPrev" aria-label="วันก่อนหน้า">‹</button>
+      <button class="datebtn" id="dOpen"><span class="cal">📅</span><span id="dLabel">-</span><span class="tag" id="dTag"></span></button>
+      <button class="nav" id="dNext" aria-label="วันถัดไป">›</button>
+    </div>
+    <div class="tabs" id="tabs"></div>
+  </div></div>
+
+  <div class="wrap" id="view-record" style="padding-top:10px">
+    <label class="offrow" id="offRow"><input type="checkbox" id="offChk"> <span>วันนี้ไม่ได้ปฏิบัติงาน / ลา <small style="opacity:.7">(ไม่ต้องรับแจ้งเตือนวันนั้น)</small></span></label>
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <div class="wrap" id="view-summary" style="display:none">
+    <div class="sumwrap">
+      <div class="monthnav">
+        <button class="iconbtn" id="mPrev" style="margin:0;background:#fff;border:1px solid var(--line)">‹</button>
+        <b id="mLabel">-</b>
+        <button class="iconbtn" id="mNext" style="margin:0;background:#fff;border:1px solid var(--line)">›</button>
+      </div>
+      <div class="bigcard"><img src="icons/logo.png" alt="">
+        <small>คะแนนรวมเดือนนี้</small><div class="v" id="sTotal">0</div>
+        <div class="row"><span id="sDays">0 วันที่ลงข้อมูล</span><span id="sAvg"></span></div>
+      </div>
+      <div class="card"><h4>แยกตามหมวด</h4><div id="sCats"></div></div>
+      <div class="card"><h4>รายวัน <small style="color:var(--muted);font-weight:400">(แตะเพื่อแก้ไข)</small></h4><div class="daylist" id="sDaysList"></div></div>
+      <div class="card"><h4>กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="sTop"></div></div>
+    </div>
+  </div>
+
+  <div class="savebar" id="saveBar"><div class="in">
+    <div class="tot"><small id="totLabel">รวมวันนี้</small><b id="dayTotal">0</b> <small style="display:inline">คะแนน</small></div>
+    <button class="btn" id="btnSave">บันทึก</button>
+  </div></div>
+  <nav class="bottomnav"><div class="in">
+    <button class="on" data-view="record"><span>✍️</span>บันทึก</button>
+    <button data-view="summary"><span>📊</span>สรุปของฉัน</button>
+  </div></nav>
+</section>
+
+<!-- calendar -->
+<div class="modal" id="calModal"><div class="sheet">
+  <div class="calhead">
+    <button id="cPrev">‹</button><b id="cLabel"></b><button id="cNext">›</button>
+  </div>
+  <div class="grid" id="cGrid"></div>
+  <div class="legend"><span><i></i>ลงข้อมูลแล้ว</span><span><i class="off"></i>ไม่ได้ปฏิบัติงาน/ลา</span><span><i class="ring"></i>วันนี้</span></div>
+  <div class="row2"><button class="btn ghost" id="cClose">ปิด</button><button class="btn" id="cToday">วันนี้</button></div>
+</div></div>
+
+<!-- menu -->
+<div class="modal" id="menuModal"><div class="sheet menu">
+  <h3>เมนู</h3>
+  <button id="mChangePin">🔑 เปลี่ยน PIN</button>
+  <button id="mRefresh">🔄 โหลดเกณฑ์คะแนนใหม่</button>
+  <button id="mLogout">🚪 ออกจากระบบ</button>
+  <button id="mClose" style="justify-content:center;color:var(--muted);border:0">ปิด</button>
+</div></div>
+
+<!-- change pin -->
+<div class="modal" id="pinModal"><div class="sheet">
+  <h3>เปลี่ยน PIN</h3>
+  <input class="field pin" id="cpOld" type="password" inputmode="numeric" maxlength="6" placeholder="PIN เดิม">
+  <input class="field pin" id="cpNew" type="password" inputmode="numeric" maxlength="6" placeholder="PIN ใหม่">
+  <div class="err" id="cpErr"></div>
+  <div class="row2"><button class="btn ghost" id="cpCancel">ยกเลิก</button><button class="btn" id="cpOk">บันทึก</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<div class="loading" id="loading"><div class="spin"></div></div>
+
+<script>
+/* =====================================================================
+   ตั้งค่า: วาง URL ของ Apps Script Web App (ลงท้าย /exec) ที่นี่
+   ถ้าเว้นว่าง แอปจะทำงานใน "โหมดทดลอง" (เก็บข้อมูลในเครื่อง ไม่ส่งไป Google Sheet)
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbwwJWxf-spJKKpd592F91bYCpaK4XyTR4AFiXj2xLs4FZOKHkLWRNR40GZwDJVsk0HAWw/exec';
+
+const DEMO = !API_URL;
+const ROLE_TH = {RN:'วิสัญญีพยาบาล', PN:'ผู้ช่วยวิสัญญี'};
+const ROLE_COLOR = {RN:'#1F8A3B', PN:'#C98A00'};
+const MTH = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MTH_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const WD = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+const WD_S = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+const CAT_RULES = {
+  A:'กติกา: เลือกกิจกรรมหลัก (A01–A04) ได้ 1 รายการต่อ Case แล้วบวกคะแนนเพิ่ม (A05–A10) เฉพาะที่มีหลักฐานใน record · A06.1 กับ A06.2 เลือกอย่างใดอย่างหนึ่ง · RA เปลี่ยนเป็น GA ให้คิด GA รายการเดียว',
+  E:'งานผลงาน (E03) คิดครั้งเดียวเมื่อแล้วเสร็จและกรรมการรับรอง · งานทีม (E03, E07) แบ่งคะแนนตามสัดส่วน · E10 เฉพาะผู้ทบทวน/อนุมัติที่ไม่ใช่ผู้จัดทำ',
+  F:'F07 / งานทีม แบ่งคะแนนตามสัดส่วนที่ตกลง · คิดครั้งเดียวเมื่อแล้วเสร็จ · ห้ามคิดซ้ำ C10 กับ F08, C09 กับ F09',
+  G:'G03–G06 คิดครั้งเดียวเมื่อใช้งานจริงและกรรมการรับรอง ไม่คิดซ้ำทุกเดือน',
+  B:'ห้ามคิดซ้ำ B01 (รายวัน) กับ B05 (รายสัปดาห์/โครงการ) · B01 ไม่เกิน 2 คนต่อวัน'
+};
+
+/* ---------- default catalog (ใช้ในโหมดทดลอง / สำรองตอนออฟไลน์) ---------- */
+const DEFAULT_CATALOG = {"cats":[{"role":"RN","id":"A","name":"งานบริการทางคลินิก","en":"Clinical Workload","color":"#1F8A3B"},{"role":"RN","id":"B","name":"งานบริหารจัดการทีม","en":"Team Management","color":"#D99A00"},{"role":"RN","id":"C","name":"งานนิเทศและกำกับมาตรฐาน","en":"Supervision","color":"#7A9A1E"},{"role":"RN","id":"D","name":"งานประสานงานระบบบริการ","en":"Coordination","color":"#0E8C7F"},{"role":"RN","id":"E","name":"งานพัฒนาคุณภาพและความปลอดภัย","en":"Quality & Patient Safety","color":"#2A7DB8"},{"role":"RN","id":"F","name":"งานวิชาการและพัฒนาบุคลากร","en":"Academic & HR Development","color":"#5B5BD6"},{"role":"RN","id":"G","name":"งานสารสนเทศและพัฒนาดิจิทัล","en":"Digital & Information","color":"#9B4FB5"},{"role":"RN","id":"H","name":"งานบริหารทั่วไปและงานพิเศษ","en":"Administration & Special Assignment","color":"#D2603A"},{"role":"PN","id":"PT","name":"งานดูแลผู้ป่วย","en":"","color":"#1F8A3B"},{"role":"PN","id":"EQ","name":"อุปกรณ์","en":"","color":"#D99A00"},{"role":"PN","id":"SV","name":"บริการ","en":"","color":"#0E8C7F"},{"role":"PN","id":"AD","name":"ธุรการ","en":"","color":"#2A7DB8"},{"role":"PN","id":"SP","name":"งาน Supply","en":"","color":"#9B4FB5"}],"items":[{"role":"RN","cat":"A","code":"A01","name":"ให้ยาระงับความรู้สึก General anesthesia","unit":"Case","pts":300,"min":150,"w":2,"sub":"A-1 กิจกรรมหลักต่อ Case (เลือกได้ 1 รายการต่อ Case)","cap":null},{"role":"RN","cat":"A","code":"A02","name":"ให้ยาระงับความรู้สึก Regional anesthesia","unit":"Case","pts":112.5,"min":90,"w":1.25,"sub":"A-1 กิจกรรมหลักต่อ Case (เลือกได้ 1 รายการต่อ Case)","cap":null},{"role":"RN","cat":"A","code":"A03","name":"ให้ยาระงับความรู้สึก MAC/Sedation","unit":"Case","pts":75.0,"min":60,"w":1.25,"sub":"A-1 กิจกรรมหลักต่อ Case (เลือกได้ 1 รายการต่อ Case)","cap":null},{"role":"RN","cat":"A","code":"A04","name":"ดูแลผู้ป่วย PACU","unit":"ราย","pts":48,"min":24,"w":2,"sub":"A-1 กิจกรรมหลักต่อ Case (เลือกได้ 1 รายการต่อ Case)","cap":null},{"role":"RN","cat":"A","code":"A05","name":"ดูแลผู้ป่วย ASA III–IV หรือมีโรคร่วมซับซ้อน","unit":"Case","pts":45.0,"min":30,"w":1.5,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A06.1","name":"ดูแลผู้ป่วย Cardiac surgery ที่ใช้ CPB (On-pump)","unit":"Case","pts":600,"min":300,"w":2,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A06.2","name":"ดูแลผู้ป่วย Cardiac off-pump/Vascular/Major surgery","unit":"Case","pts":600,"min":300,"w":2,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A07","name":"ดูแลผู้ป่วย Emergency/Trauma เร่งด่วน","unit":"Case","pts":45.0,"min":30,"w":1.5,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A08","name":"ดูแล Difficult airway/Advanced airway","unit":"Case","pts":60,"min":30,"w":2,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A09","name":"ดูแลผู้ป่วยที่มีภาวะแทรกซ้อนทางวิสัญญี","unit":"Case","pts":60,"min":30,"w":2,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A10","name":"ให้บริการวิสัญญีนอกห้องผ่าตัด","unit":"Case","pts":25.0,"min":20,"w":1.25,"sub":"A-2 คะแนนบวกเพิ่มความซับซ้อน (บวกจากกิจกรรมหลัก A01–A03 เมื่อมีหลักฐานใน record)","cap":null},{"role":"RN","cat":"A","code":"A11","name":"ประเมินผู้ป่วยก่อนระงับความรู้สึก (Pre-visit)","unit":"ราย","pts":37.5,"min":30,"w":1.25,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A12","name":"การพยาบาลหลังผ่าตัด (Post-visit)","unit":"ราย","pts":37.5,"min":30,"w":1.25,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A13","name":"ดูแล Acute pain/Regional analgesia","unit":"ราย","pts":25.0,"min":20,"w":1.25,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A14","name":"ผู้ป่วย Resuscitate/ช่วยฟื้นคืนชีพ","unit":"ราย","pts":120,"min":60,"w":2,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A15","name":"หัตถการฉุกเฉินนอกห้องผ่าตัด (ใส่ ETT, ICD, Tracheostomy ใน Ward)","unit":"ราย","pts":37.5,"min":30,"w":1.25,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A16","name":"การพยาบาลผู้ป่วยทำหัตถการพิเศษ (เจาะปอด, เจาะท้อง, pericardial tapping, bone marrow, cutdown ฯลฯ)","unit":"ราย","pts":30,"min":30,"w":1,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A17","name":"การให้เลือด","unit":"ราย","pts":25.0,"min":20,"w":1.25,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A18","name":"การพยาบาลผู้ป่วยวิกฤตขณะเคลื่อนย้าย (O2 transfer)","unit":"ราย","pts":20,"min":20,"w":1,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"A","code":"A19","name":"การดูแลทารกแรกเกิดในห้องคลอด/ห้องผ่าตัด","unit":"ราย","pts":25.0,"min":20,"w":1.25,"sub":"A-3 กิจกรรมการพยาบาลอื่น (คิดแยกต่อราย ไม่ขึ้นกับกิจกรรมหลัก)","cap":null},{"role":"RN","cat":"B","code":"B01","name":"จัดอัตรากำลังประจำวัน","unit":"วัน","pts":37.5,"min":30,"w":1.25,"sub":"","cap":{"n":1,"per":"day","text":"2 คน/วัน"}},{"role":"RN","cat":"B","code":"B02","name":"จัดตารางเวรประจำเดือน","unit":"ครั้ง","pts":720.0,"min":480,"w":1.5,"sub":"","cap":{"n":1,"per":"month","text":"1/เดือน"}},{"role":"RN","cat":"B","code":"B03","name":"ปรับเปลี่ยนอัตรากำลังกรณีเร่งด่วน","unit":"ครั้ง","pts":22.5,"min":15,"w":1.5,"sub":"","cap":{"n":20,"per":"month","text":"20/เดือน"}},{"role":"RN","cat":"B","code":"B04","name":"จัดทีมรองรับ Emergency/เพิ่มห้องผ่าตัด","unit":"Case","pts":22.5,"min":15,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"B","code":"B05","name":"วางแผนการมอบหมายงาน (รายสัปดาห์/โครงการ)","unit":"ครั้ง","pts":37.5,"min":30,"w":1.25,"sub":"","cap":{"n":4,"per":"month","text":"4/เดือน"}},{"role":"RN","cat":"B","code":"B06","name":"ติดตามและประเมินผลการปฏิบัติงาน","unit":"ครั้ง","pts":75.0,"min":60,"w":1.25,"sub":"","cap":{"n":4,"per":"month","text":"4/เดือน"}},{"role":"RN","cat":"B","code":"B07","name":"บริหารจัดการปัญหาการปฏิบัติงาน","unit":"ครั้ง","pts":45.0,"min":30,"w":1.5,"sub":"","cap":{"n":10,"per":"month","text":"10/เดือน"}},{"role":"RN","cat":"B","code":"B08","name":"วิเคราะห์ภาระงานและวางแผนกำลังคน","unit":"รายงาน","pts":360.0,"min":240,"w":1.5,"sub":"","cap":{"n":1,"per":"month","text":"1/เดือน"}},{"role":"RN","cat":"B","code":"B09","name":"วางแผนและติดตามการใช้เครื่องมือ/วัสดุ","unit":"ครั้ง","pts":75.0,"min":60,"w":1.25,"sub":"","cap":{"n":4,"per":"month","text":"4/เดือน"}},{"role":"RN","cat":"C","code":"C01","name":"นิเทศการปฏิบัติงานทางคลินิก","unit":"ครั้ง","pts":45.0,"min":30,"w":1.5,"sub":"","cap":{"n":20,"per":"month","text":"20/เดือน"}},{"role":"RN","cat":"C","code":"C02","name":"นิเทศบุคลากรใหม่","unit":"ครั้ง","pts":90.0,"min":60,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C03","name":"นิเทศนักเรียนวิสัญญี","unit":"ครั้ง","pts":90.0,"min":60,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C04","name":"ให้คำปรึกษา Case ซับซ้อน","unit":"Case","pts":30.0,"min":20,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C05","name":"ตรวจสอบความพร้อมเครื่องมือและอุปกรณ์","unit":"ครั้ง","pts":20,"min":20,"w":1,"sub":"","cap":{"n":1,"per":"day","text":"1/วัน"}},{"role":"RN","cat":"C","code":"C06","name":"ตรวจสอบ Anesthesia record","unit":"ราย","pts":5,"min":5,"w":1,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C07","name":"ตรวจสอบการปฏิบัติตาม CPG/Checklist","unit":"ครั้ง","pts":37.5,"min":30,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C08","name":"ติดตามผลการแก้ไขข้อบกพร่อง","unit":"ครั้ง","pts":25.0,"min":20,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C09","name":"ประเมินสมรรถนะบุคลากร","unit":"ราย","pts":67.5,"min":45,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"C","code":"C10","name":"กำกับดูแลการฝึกปฏิบัติและประเมินผล","unit":"รอบการฝึก","pts":360.0,"min":240,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D01","name":"ประสานงานกับห้องผ่าตัด (กรณีนอกเหนืองานประจำ เช่น เลื่อน/เปลี่ยนคิว)","unit":"Case","pts":10,"min":10,"w":1,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D02","name":"ประสานงานกับวิสัญญีแพทย์ใน Case ซับซ้อน","unit":"Case","pts":18.75,"min":15,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D03","name":"ประสาน ICU/CVT เพื่อเตรียมรับผู้ป่วย","unit":"Case","pts":18.75,"min":15,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D04","name":"ประสานหอผู้ป่วยเพื่อเตรียมความพร้อมผู้ป่วย","unit":"Case","pts":15,"min":15,"w":1,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D05","name":"ประสานธนาคารเลือดและการเตรียมเลือด","unit":"Case","pts":18.75,"min":15,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D06","name":"ประสานทีมสหสาขาใน Case ซับซ้อน","unit":"Case","pts":45.0,"min":30,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D07","name":"ประสานจัดการปัญหาฉุกเฉิน","unit":"Case","pts":30.0,"min":20,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D08","name":"ประสานงานส่งต่อผู้ป่วย","unit":"Case","pts":25.0,"min":20,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D09","name":"ประชุมประสานระบบบริการ","unit":"ครั้ง","pts":60,"min":60,"w":1,"sub":"","cap":null},{"role":"RN","cat":"D","code":"D10","name":"ติดตามผลการประสานงานจนแล้วเสร็จ","unit":"เรื่อง","pts":37.5,"min":30,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E01","name":"วิเคราะห์และจัดการความเสี่ยง","unit":"เรื่อง","pts":180.0,"min":120,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E02","name":"ทบทวนอุบัติการณ์/RCA","unit":"เรื่อง","pts":360.0,"min":240,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E03","name":"จัดทำหรือปรับปรุง CPG","unit":"เรื่อง","pts":1440.0,"min":960,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E04","name":"จัดทำ WI/Checklist","unit":"เรื่อง","pts":300.0,"min":240,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E05","name":"ตรวจประเมินคุณภาพภายใน","unit":"ครั้ง","pts":225.0,"min":180,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E06","name":"วิเคราะห์ตัวชี้วัดทางวิสัญญี","unit":"รายงาน","pts":225.0,"min":180,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E07","name":"เตรียมรับการประเมิน HA/NQA","unit":"งาน/รอบ","pts":1440.0,"min":960,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E08","name":"พัฒนาแนวทางป้องกันภาวะแทรกซ้อน","unit":"เรื่อง","pts":720.0,"min":480,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E09","name":"ติดตามผลลัพธ์หลังพัฒนาคุณภาพ","unit":"รายงาน","pts":150.0,"min":120,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"E","code":"E10","name":"กำกับ ทบทวน และอนุมัติงานคุณภาพ (CPG, WI/Checklist, RCA, แนวทางป้องกันภาวะแทรกซ้อน, รายงานตัวชี้วัด)","unit":"เรื่อง","pts":90.0,"min":60,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F01","name":"จัดอบรมวิชาการภายในหน่วยงาน","unit":"ครั้ง","pts":300.0,"min":240,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F02","name":"เป็นวิทยากร/ผู้สอน","unit":"ชั่วโมง","pts":90.0,"min":60,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F03","name":"จัดทำเอกสารประกอบการสอน","unit":"เรื่อง","pts":600.0,"min":480,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F04","name":"จัดทำสื่อการเรียนรู้/Infographic","unit":"เรื่อง","pts":180,"min":180,"w":1,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F05","name":"จัด Case conference/Journal club","unit":"ครั้ง","pts":150.0,"min":120,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F06","name":"จัดทำแผนพัฒนาสมรรถนะบุคลากร","unit":"แผน","pts":360.0,"min":240,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F07.1","name":"CQI","unit":"ผลงาน","pts":1200.0,"min":960,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F07.2","name":"R2R","unit":"ผลงาน","pts":2880.0,"min":1920,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F07.3","name":"งานวิจัย (ผ่าน EC / นำเสนอหรือตีพิมพ์)","unit":"ผลงาน","pts":4320.0,"min":2880,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F08","name":"พัฒนานักเรียนวิสัญญี (วางแผน/จัดการเรียนการสอน)","unit":"รอบการฝึก","pts":600.0,"min":480,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"F","code":"F09","name":"ประเมินผลการเรียนรู้และสมรรถนะ (ผู้เรียน)","unit":"ราย","pts":37.5,"min":30,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"G","code":"G01","name":"รวบรวมและตรวจสอบสถิติวิสัญญี","unit":"รายเดือน","pts":300.0,"min":240,"w":1.25,"sub":"","cap":{"n":1,"per":"month","text":"1/เดือน"}},{"role":"RN","cat":"G","code":"G02","name":"จัดทำรายงานวิเคราะห์ข้อมูล","unit":"รายงาน","pts":300.0,"min":240,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"G","code":"G03","name":"พัฒนาระบบฐานข้อมูล","unit":"ระบบ","pts":3600.0,"min":2400,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"G","code":"G04","name":"พัฒนาเครื่องมือดิจิทัลเพื่อสนับสนุนงาน","unit":"ผลงาน","pts":1800.0,"min":1200,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"G","code":"G05","name":"จัดทำ Dashboard","unit":"ผลงาน","pts":600.0,"min":480,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"G","code":"G06","name":"พัฒนาคลังความรู้และระบบสารสนเทศ","unit":"ผลงาน","pts":600.0,"min":480,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"G","code":"G07","name":"ปรับปรุงข้อมูลและตรวจสอบความถูกต้อง","unit":"รอบ","pts":60,"min":60,"w":1,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H01","name":"จัดทำแผนปฏิบัติการประจำปี","unit":"แผน","pts":1440.0,"min":960,"w":1.5,"sub":"","cap":{"n":1,"per":"year","text":"1/ปี"}},{"role":"RN","cat":"H","code":"H02","name":"จัดทำรายงานผลการดำเนินงาน","unit":"รายงาน","pts":300.0,"min":240,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H03","name":"ประชุมคณะกรรมการ/คณะทำงาน","unit":"ครั้ง","pts":60,"min":60,"w":1,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H04","name":"จัดทำรายงานการประชุมและติดตามมติ","unit":"ครั้ง","pts":120,"min":120,"w":1,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H05","name":"สำรวจและวางแผนความต้องการครุภัณฑ์","unit":"รายงาน","pts":300.0,"min":240,"w":1.25,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H06","name":"จัดทำโครงการพัฒนาหน่วยงาน","unit":"โครงการ","pts":1440.0,"min":960,"w":1.5,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H07","name":"ปฏิบัติงานตามนโยบายโรงพยาบาล","unit":"ผลงาน","pts":120,"min":120,"w":1,"sub":"","cap":null},{"role":"RN","cat":"H","code":"H08","name":"งานพิเศษที่ได้รับมอบหมาย","unit":"งาน","pts":120,"min":120,"w":1,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT01","name":"รับ-ส่งเวร","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT02","name":"ทำ I/O","unit":"ราย","pts":0.426,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT03","name":"ช่วยทีม CPR","unit":"ราย","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT04","name":"เตรียมตรวจพิเศษ/หัตถการต่างๆ","unit":"ราย","pts":1.42,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT05","name":"จำหน่ายผู้ป่วยจากห้อง","unit":"ราย","pts":3.195,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT06","name":"ดูแล/ทำความสะอาดอุปกรณ์/สิ่งแวดล้อม","unit":"ครั้ง","pts":3.19,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT07","name":"ช่วยประเมินก่อนรับบริการทางวิสัญญี","unit":"ครั้ง","pts":1.85,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT08","name":"ช่วย GA","unit":"ราย","pts":10.65,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT09","name":"ช่วย RA","unit":"ราย","pts":6.39,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT10","name":"ช่วยพักฟื้น","unit":"ราย","pts":1.704,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT11","name":"ผู้ป่วยที่เสี่ยงตกเตียง/ดึงสายอุปกรณ์ ท่อ","unit":"เวร","pts":1.775,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT12","name":"ลงข้อมูลค่าใช้จ่าย","unit":"ราย","pts":0.213,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"PT","code":"PT13","name":"ช่วยพิมพ์เอกสาร","unit":"ราย","pts":0.355,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ01","name":"OK ของ","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ02","name":"เตรียม Set ส่ง Supply","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ03","name":"ล้างตู้เย็น","unit":"ครั้ง","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ04","name":"ดูแลและแยกขยะ","unit":"วัน","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ05","name":"เตรียมอุปกรณ์ (ทั่วไป)","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ06","name":"เตรียมอุปกรณ์ : A-line","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ07","name":"เตรียมอุปกรณ์ : C-line","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ08","name":"เตรียมอุปกรณ์ : Epidural","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"EQ","code":"EQ09","name":"เตรียมอุปกรณ์ : Fiber Optic","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SV","code":"SV01","name":"ส่ง Lab","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SV","code":"SV02","name":"ขอ/รับเลือด","unit":"ครั้ง","pts":0.355,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SV","code":"SV03","name":"รับยา/สารน้ำ","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD01","name":"ประสานหน่วยงานอื่น","unit":"ครั้ง","pts":4.26,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD02","name":"เบิกวัสดุการแพทย์","unit":"ครั้ง","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD03","name":"เบิกวัสดุสำนักงาน","unit":"ครั้ง","pts":3.195,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD04","name":"รับวัสดุการแพทย์","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD05","name":"รับวัสดุสำนักงาน","unit":"ครั้ง","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD06","name":"ตรวจสอบความพร้อมอุปกรณ์","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD07","name":"รับวัสดุค้างจ่าย","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD08","name":"ส่งซ่อมวัสดุ/ครุภัณฑ์ชำรุด","unit":"ครั้ง","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD09","name":"รับของซ่อมแล้วเสร็จ","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD10","name":"เบิก/รับ น้ำยาและเวชภัณฑ์","unit":"ครั้ง","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD11","name":"เปลี่ยนน้ำยาต่างๆและติดป้ายหมดอายุ","unit":"ครั้ง","pts":2.13,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD12","name":"เบิกอาหาร","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"AD","code":"AD13","name":"เบิกผ้า","unit":"ครั้ง","pts":0.355,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP01","name":"เตรียมอุปกรณ์การล้าง","unit":"ครั้ง","pts":0.355,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP02","name":"เตรียมตู้อบแห้ง","unit":"ครั้ง","pts":0.355,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP03","name":"เตรียมน้ำยา","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP04","name":"แยก/นับเครื่องมือก่อนล้าง","unit":"ครั้ง","pts":7.1,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP05","name":"Clean อุปกรณ์","unit":"รอบ","pts":7.81,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP06","name":"Clean อ่างล้าง/อุปกรณ์ขัดล้าง","unit":"ครั้ง","pts":1.065,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP07","name":"Clean ตู้อบแห้ง/เครื่องล้าง","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP08","name":"เตรียมอุปกรณ์สำหรับบรรจุหีบห่อ ตัดซองบรรจุ","unit":"ครั้ง","pts":4.26,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP09","name":"แยกประเภท/ตรวจนับก่อน pack","unit":"รอบ","pts":4.97,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP10","name":"ดูแลความสะอาด/เตรียมหีบห่อตามชนิดของ Set","unit":"ครั้ง","pts":7.81,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP11","name":"บันทึกจำนวนอุปกรณ์ที่จัดเตรียม","unit":"ครั้ง","pts":1.42,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP12","name":"ดูแลความสะอาดบริเวณห้องทำงาน","unit":"ครั้ง","pts":0.71,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP13","name":"จัดเก็บเข้าชั้นตามชนิด/ยึดหลัก FIFO","unit":"รอบ","pts":4.26,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP14","name":"ตรวจสอบ/บันทึกอุณหภูมิตู้ควบคุมต่างๆ","unit":"เครื่อง","pts":0.355,"min":null,"w":null,"sub":"","cap":null},{"role":"PN","cat":"SP","code":"SP15","name":"Clean ชั้นวางอุปกรณ์","unit":"ห้อง","pts":1.42,"min":null,"w":null,"sub":"","cap":null}]};
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const todayStr = () => ymd(new Date());
+const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 86400000);
+const nf = n => (Math.round(n*100)/100).toLocaleString('th-TH', {maximumFractionDigits:2});
+const thDate = s => { const d = parse(s); return 'วัน'+WD[d.getDay()]+' '+d.getDate()+' '+MTH[d.getMonth()]+' '+String(d.getFullYear()+543).slice(-2); };
+const thMonth = m => { const [y,mm] = m.split('-').map(Number); return MTH_FULL[mm-1]+' '+(y+543); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let toastT;
+function toast(msg, type='', ms=2600){
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast on ' + type;
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = 'toast', ms);
+}
+const busy = on => $('#loading').classList.toggle('on', !!on);
+
+/* ---------- state ---------- */
+let session = LS.get('p4p_session', null);   // {id,name,role,token}
+let cfg = LS.get('p4p_cfg', null);           // {members,cats,items,maxBackdate}
+let S = { role:null, selMember:null, date:todayStr(), qty:{}, saved:{}, off:false, savedOff:false, cat:null,
+          view:'record', calMonth:null, monthCache:{}, sumMonth:todayStr().slice(0,7) };
+
+/* =====================================================================
+   API
+   ===================================================================== */
+async function api(action, data = {}){
+  const payload = Object.assign({action}, data);
+  if (session && !payload.memberId) { payload.memberId = session.id; payload.token = session.token; }
+  if (DEMO) return demoApi(payload);
+  const res = await fetch(API_URL, {method:'POST', body: JSON.stringify(payload), redirect:'follow'});
+  const j = await res.json();
+  if (!j.ok && /เข้าสู่ระบบใหม่/.test(j.error || '')) { toast(j.error, 'err'); doLogout(true); throw new Error(j.error); }
+  return j;
+}
+
+/* ---------- demo backend (localStorage) ---------- */
+function demoDb(){ return LS.get('p4p_demo_db', {pins:{}, rows:[]}); }
+function demoSave(db){ LS.set('p4p_demo_db', db); }
+const DEMO_MEMBERS = [
+  ['RN01','ตัวอย่าง วิสัญญีพยาบาล หนึ่ง','RN'],['RN02','ตัวอย่าง วิสัญญีพยาบาล สอง','RN'],['RN03','ตัวอย่าง วิสัญญีพยาบาล สาม','RN'],
+  ['AS01','ตัวอย่าง ผู้ช่วยวิสัญญี หนึ่ง','PN'],['AS02','ตัวอย่าง ผู้ช่วยวิสัญญี สอง','PN']
+];
+async function demoApi(p){
+  await new Promise(r => setTimeout(r, 250));
+  const db = demoDb();
+  const mem = DEMO_MEMBERS.map(m => ({id:m[0], name:m[1], role:m[2], hasPin: !!db.pins[m[0]]}));
+  const me = mem.find(m => m.id === p.memberId);
+  const fiscal = s => { const y=+s.slice(0,4), m=+s.slice(5,7); return m>=10?y+1:y; };
+  switch(p.action){
+    case 'config': return {ok:true, members:mem, cats:DEFAULT_CATALOG.cats, items:DEFAULT_CATALOG.items, maxBackdate:35};
+    case 'register':
+      if (db.pins[p.memberId]) return {ok:false, error:'ตั้ง PIN แล้ว'};
+      if (!/^\d{4,6}$/.test(p.pin)) return {ok:false, error:'PIN ต้องเป็นตัวเลข 4–6 หลัก'};
+      db.pins[p.memberId] = p.pin; demoSave(db);
+      return {ok:true, token:'demo', member:{id:me.id, name:me.name, role:me.role}};
+    case 'login':
+      if (!db.pins[p.memberId]) return {ok:false, needRegister:true, error:'ยังไม่ได้ตั้ง PIN'};
+      if (db.pins[p.memberId] !== p.pin) return {ok:false, error:'PIN ไม่ถูกต้อง'};
+      return {ok:true, token:'demo', member:{id:me.id, name:me.name, role:me.role}};
+    case 'changePin':
+      if (db.pins[p.memberId] !== p.oldPin) return {ok:false, error:'PIN เดิมไม่ถูกต้อง'};
+      db.pins[p.memberId] = p.newPin; demoSave(db); return {ok:true};
+    case 'getDay': {
+      const mine = db.rows.filter(r => r.mid===p.memberId && r.date===p.date);
+      return {ok:true, off: mine.some(r=>r.code==='OFF'), entries: mine.filter(r=>r.code!=='OFF').map(r=>({code:r.code, qty:r.qty, pts:r.pts}))};
+    }
+    case 'saveDay': {
+      const items = DEFAULT_CATALOG.items.filter(i => i.role===me.role);
+      const by = Object.fromEntries(items.map(i => [i.code, i]));
+      const others = db.rows.filter(r => !(r.mid===p.memberId && r.date===p.date));
+      const mineOther = others.filter(r => r.mid===p.memberId);
+      const warnings = [], out = [];
+      if (p.off) out.push({mid:p.memberId, date:p.date, month:p.date.slice(0,7), cat:'-', code:'OFF', item:'ไม่ได้ปฏิบัติงาน/ลา', qty:0, pts:0});
+      else (p.entries||[]).forEach(e => {
+        const it = by[e.code]; let q = Math.floor(+e.qty); if (!it || q<=0) return;
+        if (it.cap){
+          const used = it.cap.per==='day' ? 0 : mineOther.filter(r => r.code===e.code &&
+            (it.cap.per==='month' ? r.month===p.date.slice(0,7) : fiscal(r.date)===fiscal(p.date))).reduce((s,r)=>s+r.qty,0);
+          const allow = Math.max(0, it.cap.n - used);
+          if (q > allow){ warnings.push(e.code+': เกินเพดาน '+it.cap.text+' → นับได้ '+allow); q = allow; }
+        }
+        if (q>0) out.push({mid:p.memberId, date:p.date, month:p.date.slice(0,7), cat:it.cat, code:e.code, item:it.name, qty:q, pts:Math.round(q*it.pts*1000)/1000});
+      });
+      db.rows = others.concat(out); demoSave(db);
+      return {ok:true, saved:out.length, total: out.reduce((s,r)=>s+r.pts,0), warnings,
+              entries: out.filter(r=>r.code!=='OFF').map(r=>({code:r.code, qty:r.qty, pts:r.pts}))};
+    }
+    case 'getMonth': {
+      const mine = db.rows.filter(r => r.mid===p.memberId && r.month===p.month);
+      const days={}, byCat={}, byItem={}; let total=0;
+      mine.forEach(r => {
+        days[r.date] = days[r.date] || {pts:0, off:false};
+        if (r.code==='OFF'){ days[r.date].off = true; return; }
+        days[r.date].pts += r.pts; byCat[r.cat] = (byCat[r.cat]||0) + r.pts; total += r.pts;
+        byItem[r.code] = byItem[r.code] || {code:r.code, name:r.item, qty:0, pts:0};
+        byItem[r.code].qty += r.qty; byItem[r.code].pts += r.pts;
+      });
+      return {ok:true, month:p.month, total, days, byCat, items:Object.values(byItem).sort((a,b)=>b.pts-a.pts)};
+    }
+  }
+  return {ok:false, error:'unknown'};
+}
+
+/* =====================================================================
+   CONFIG
+   ===================================================================== */
+async function loadConfig(force){
+  if (cfg && !force) { refreshConfigSilently(); return cfg; }
+  busy(true);
+  try{
+    const j = await api('config');
+    if (!j.ok) throw new Error(j.error);
+    cfg = {members:j.members, cats:j.cats, items:j.items, maxBackdate:j.maxBackdate||35, ts:Date.now()};
+    LS.set('p4p_cfg', cfg);
+  }catch(e){
+    if (!cfg) cfg = {members:[], cats:DEFAULT_CATALOG.cats, items:DEFAULT_CATALOG.items, maxBackdate:35};
+    toast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ใช้ข้อมูลที่บันทึกไว้', 'warn');
+  }finally{ busy(false); }
+  return cfg;
+}
+async function refreshConfigSilently(){
+  try{
+    const j = await api('config');
+    if (j.ok){ cfg = {members:j.members, cats:j.cats, items:j.items, maxBackdate:j.maxBackdate||35, ts:Date.now()}; LS.set('p4p_cfg', cfg);
+      if ($('#scr-main').classList.contains('on')) { renderTabs(); renderPanel(); } }
+  }catch(e){}
+}
+const myCats  = () => cfg.cats.filter(c => c.role === session.role);
+const myItems = () => cfg.items.filter(i => i.role === session.role);
+const itemBy  = code => cfg.items.find(i => i.code === code);
+
+/* =====================================================================
+   SCREENS
+   ===================================================================== */
+function show(id){ $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0,0); }
+
+function goHome(){
+  show('scr-home');
+  $('#demoBadge').innerHTML = DEMO ? '<span class="demo-badge">โหมดทดลอง · ยังไม่ได้เชื่อม Google Sheet</span>' : '';
+}
+
+/* ---------- login ---------- */
+async function openLogin(role){
+  S.role = role; S.selMember = null;
+  document.documentElement.style.setProperty('--rc', ROLE_COLOR[role]);
+  $('#lTitle').textContent = ROLE_TH[role];
+  $('#nameSearch').value = '';
+  $('#pinLogin').classList.remove('on'); $('#pinReg').classList.remove('on');
+  show('scr-login');
+  await loadConfig(!cfg || !cfg.members.length);
+  renderNames();
+}
+function renderNames(){
+  const q = $('#nameSearch').value.trim();
+  const list = cfg.members.filter(m => m.role === S.role && (!q || m.name.includes(q)));
+  $('#nameList').innerHTML = list.length ? list.map(m =>
+    `<button data-id="${esc(m.id)}" class="${S.selMember && S.selMember.id===m.id ? 'sel':''}">
+      <span class="av">${esc(m.name.charAt(0))}</span><span>${esc(m.name)}</span>${m.hasPin?'':'<span class="new">ครั้งแรก</span>'}
+    </button>`).join('') : '<div class="empty">ไม่พบรายชื่อ</div>';
+}
+function selectMember(id){
+  S.selMember = cfg.members.find(m => m.id === id);
+  renderNames();
+  const reg = !S.selMember.hasPin;
+  $('#pinLogin').classList.toggle('on', !reg); $('#pinReg').classList.toggle('on', reg);
+  $('#pinErr').textContent = ''; $('#regErr').textContent = '';
+  if (reg){ $('#prName').textContent = S.selMember.name; $('#regPin1').value=''; $('#regPin2').value=''; $('#regEmail').value='';
+    setTimeout(() => $('#regPin1').focus(), 50); }
+  else { $('#plName').textContent = S.selMember.name; $('#pinIn').value=''; setTimeout(() => $('#pinIn').focus(), 50); }
+  setTimeout(() => (reg ? $('#pinReg') : $('#pinLogin')).scrollIntoView({behavior:'smooth', block:'center'}), 80);
+}
+async function doLogin(){
+  const pin = $('#pinIn').value.trim();
+  if (!/^\d{4,6}$/.test(pin)) { $('#pinErr').textContent = 'PIN ต้องเป็นตัวเลข 4–6 หลัก'; return; }
+  busy(true);
+  try{
+    const j = await api('login', {memberId:S.selMember.id, pin});
+    if (!j.ok){
+      if (j.needRegister){ S.selMember.hasPin = false; selectMember(S.selMember.id); return; }
+      $('#pinErr').textContent = j.error; return;
+    }
+    startSession(j);
+  }catch(e){ $('#pinErr').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; }
+  finally{ busy(false); }
+}
+async function doRegister(){
+  const p1 = $('#regPin1').value.trim(), p2 = $('#regPin2').value.trim(), email = $('#regEmail').value.trim();
+  if (!/^\d{4,6}$/.test(p1)) return $('#regErr').textContent = 'PIN ต้องเป็นตัวเลข 4–6 หลัก';
+  if (p1 !== p2) return $('#regErr').textContent = 'PIN ทั้งสองช่องไม่ตรงกัน';
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $('#regErr').textContent = 'กรุณาใส่อีเมลให้ถูกต้อง (ใช้รับแจ้งเตือน)';
+  busy(true);
+  try{
+    const j = await api('register', {memberId:S.selMember.id, pin:p1, email});
+    if (!j.ok) return $('#regErr').textContent = j.error;
+    S.selMember.hasPin = true; LS.set('p4p_cfg', cfg);
+    startSession(j);
+    toast('ตั้ง PIN เรียบร้อย ยินดีต้อนรับ 🎁', 'ok');
+  }catch(e){ $('#regErr').textContent = 'เชื่อมต่อไม่ได้ ลองใหม่อีกครั้ง'; }
+  finally{ busy(false); }
+}
+function startSession(j){
+  session = {id:j.member.id, name:j.member.name, role:j.member.role, token:j.token};
+  LS.set('p4p_session', session);
+  openMain();
+}
+function doLogout(force){
+  if (!force && isDirty() && !confirm('มีข้อมูลที่ยังไม่บันทึก ออกจากระบบเลยหรือไม่?')) return;
+  session = null; LS.del('p4p_session'); S.monthCache = {}; S.qty = {}; S.saved = {};
+  closeModals(); goHome();
+}
+
+/* =====================================================================
+   MAIN — RECORD
+   ===================================================================== */
+async function openMain(){
+  await loadConfig(false);
+  document.documentElement.style.setProperty('--rc', ROLE_COLOR[session.role]);
+  $('#uName').textContent = session.name;
+  const rc = $('#uRole'); rc.textContent = ROLE_TH[session.role]; rc.className = 'chip ' + (session.role==='PN'?'pn':'');
+  show('scr-main');
+  S.cat = myCats()[0]?.id;
+  setView('record');
+  await loadDay(todayStr());
+}
+
+function isDirty(){
+  if (S.off !== S.savedOff) return true;
+  const keys = new Set([...Object.keys(S.qty), ...Object.keys(S.saved)]);
+  for (const k of keys) if ((S.qty[k]||0) !== (S.saved[k]||0)) return true;
+  return false;
+}
+
+async function loadDay(date){
+  S.date = date; renderDateBar();
+  busy(true);
+  try{
+    const j = await api('getDay', {date});
+    if (!j.ok) throw new Error(j.error);
+    S.saved = {}; (j.entries||[]).forEach(e => S.saved[e.code] = (S.saved[e.code]||0) + e.qty);
+    S.qty = {...S.saved}; S.off = S.savedOff = !!j.off;
+  }catch(e){
+    S.saved = {}; S.qty = {}; S.off = S.savedOff = false;
+    if (!/เข้าสู่ระบบ/.test(e.message)) toast('โหลดข้อมูลวันนี้ไม่ได้', 'err');
+  }finally{ busy(false); }
+  renderTabs(); renderPanel(); renderTotals();
+}
+
+async function changeDate(date){
+  if (date === S.date) return;
+  if (isDirty() && !confirm('มีข้อมูลที่ยังไม่บันทึก เปลี่ยนวันเลยหรือไม่?')) return;
+  await loadDay(date);
+}
+
+function renderDateBar(){
+  const t = todayStr(), back = diffDays(t, S.date);
+  $('#dLabel').textContent = thDate(S.date);
+  const tag = $('#dTag');
+  if (back === 0){ tag.textContent = 'วันนี้'; tag.className = 'tag'; tag.style.display=''; }
+  else { tag.textContent = 'ย้อนหลัง ' + back + ' วัน'; tag.className = 'tag back'; tag.style.display=''; }
+  $('#dNext').disabled = S.date >= t;
+  $('#dPrev').disabled = back >= (cfg.maxBackdate || 35);
+}
+
+function catTotal(catId){
+  return myItems().filter(i => i.cat === catId).reduce((s,i) => s + (S.qty[i.code]||0) * i.pts, 0);
+}
+function renderTabs(){
+  const cats = myCats();
+  if (!cats.find(c => c.id === S.cat)) S.cat = cats[0]?.id;
+  $('#tabs').innerHTML = cats.map(c => {
+    const n = myItems().filter(i => i.cat === c.id && (S.qty[i.code]||0) > 0).length;
+    const short = c.name;
+    return `<button class="tab ${c.id===S.cat?'on':''}" data-cat="${esc(c.id)}" style="--c:${esc(c.color)}">
+      <span class="k">${esc(c.id)}</span>${esc(short)}${n?`<span class="n">${n}</span>`:''}</button>`;
+  }).join('');
+  const on = $('#tabs .tab.on'); if (on) on.scrollIntoView({inline:'center', block:'nearest', behavior:'smooth'});
+}
+function renderPanel(){
+  const c = myCats().find(x => x.id === S.cat); if (!c) { $('#panel').innerHTML=''; return; }
+  const p = $('#panel'); p.style.setProperty('--cat', c.color);
+  p.classList.toggle('off', S.off);
+  $('#offChk').checked = S.off; $('#offRow').classList.toggle('on', S.off);
+  const items = myItems().filter(i => i.cat === c.id);
+  let html = `<div class="phead"><span class="ptot" id="catTot">${nf(catTotal(c.id))}<small>คะแนนหมวดนี้</small></span>
+    <h3>${esc(c.id.length<=1 ? 'หมวด '+c.id+' · ' : '')}${esc(c.name)}</h3><small>${esc(c.en||'')}</small></div>`;
+  if (CAT_RULES[c.id] && session.role==='RN') html += `<div class="rule">📌 ${esc(CAT_RULES[c.id])}</div>`;
+  let lastSub = null;
+  items.forEach(i => {
+    if (i.sub && i.sub !== lastSub){ html += `<div class="subhead">${esc(i.sub)}</div>`; lastSub = i.sub; }
+    const q = S.qty[i.code] || 0;
+    const max = i.cap && i.cap.per === 'day' ? i.cap.n : 999;
+    html += `<div class="item ${q?'has':''}" data-code="${esc(i.code)}">
+      <div class="info"><div class="nm"><span class="code">${esc(i.code)}</span>${esc(i.name)}</div>
+        <div class="meta">${i.pts.toLocaleString('th-TH',{maximumFractionDigits:3})} คะแนน / ${esc(i.unit)}${i.cap?`<span class="cap">เพดาน ${esc(i.cap.text)}</span>`:''}</div>
+        <div class="sum">${q ? '= '+nf(q*i.pts)+' คะแนน' : ''}</div></div>
+      <div class="stepper"><button data-act="-" aria-label="ลด">−</button>
+        <input type="number" inputmode="numeric" min="0" max="${max}" value="${q}" aria-label="จำนวน">
+        <button data-act="+" aria-label="เพิ่ม">+</button></div></div>`;
+  });
+  p.innerHTML = html;
+}
+function setQty(code, q){
+  const it = itemBy(code); if (!it) return;
+  const max = it.cap && it.cap.per === 'day' ? it.cap.n : 999;
+  q = Math.max(0, Math.min(max, Math.floor(+q || 0)));
+  if (it.cap && it.cap.per==='day' && q === max && (S.qty[code]||0) === max) toast('เพดาน '+it.cap.text, 'warn', 1500);
+  if (q) S.qty[code] = q; else delete S.qty[code];
+  const row = $(`.item[data-code="${CSS.escape(code)}"]`);
+  if (row){
+    row.classList.toggle('has', q > 0);
+    row.querySelector('input').value = q;
+    row.querySelector('.sum').textContent = q ? '= '+nf(q*it.pts)+' คะแนน' : '';
+  }
+  const ct = $('#catTot'); if (ct) ct.firstChild.textContent = nf(catTotal(S.cat));
+  const n = myItems().filter(i => i.cat === S.cat && (S.qty[i.code]||0) > 0).length;
+  const tab = $(`.tab[data-cat="${CSS.escape(S.cat)}"]`);
+  if (tab){ let b = tab.querySelector('.n'); if (n){ if(!b){ b=document.createElement('span'); b.className='n'; tab.appendChild(b);} b.textContent=n; } else if (b) b.remove(); }
+  renderTotals();
+}
+function renderTotals(){
+  const total = S.off ? 0 : myItems().reduce((s,i) => s + (S.qty[i.code]||0) * i.pts, 0);
+  $('#dayTotal').textContent = nf(total);
+  $('#totLabel').textContent = S.date === todayStr() ? 'รวมวันนี้' : 'รวม ' + thDate(S.date).replace(/^วัน\S+ /,'');
+  const b = $('#btnSave'); const d = isDirty();
+  b.classList.toggle('dirty', d); b.textContent = d ? 'บันทึก' : 'บันทึกแล้ว ✓';
+}
+
+async function saveDay(){
+  if (!isDirty()){ toast('ข้อมูลเป็นปัจจุบันแล้ว', 'ok', 1400); return; }
+  const entries = Object.entries(S.qty).filter(([,q]) => q > 0).map(([code, qty]) => ({code, qty}));
+  if (!S.off && !entries.length && !Object.keys(S.saved).length){ toast('ยังไม่ได้เลือกกิจกรรม'); return; }
+  const btn = $('#btnSave'); btn.disabled = true; busy(true);
+  try{
+    const j = await api('saveDay', {date:S.date, entries, off:S.off});
+    if (!j.ok) throw new Error(j.error);
+    S.saved = {}; (j.entries||[]).forEach(e => S.saved[e.code] = e.qty);
+    S.qty = {...S.saved}; S.savedOff = S.off;
+    delete S.monthCache[S.date.slice(0,7)];
+    renderTabs(); renderPanel(); renderTotals();
+    if (j.warnings && j.warnings.length) toast('บันทึกแล้ว แต่ ' + j.warnings.join(' · '), 'warn', 6000);
+    else toast(S.off ? 'บันทึก “ไม่ได้ปฏิบัติงาน/ลา” แล้ว' : 'บันทึกแล้ว ✓ รวม ' + nf(j.total) + ' คะแนน', 'ok');
+  }catch(e){
+    toast(e.message && !/fetch/i.test(e.message) ? e.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่', 'err', 4000);
+  }finally{ btn.disabled = false; busy(false); }
+}
+
+/* =====================================================================
+   CALENDAR
+   ===================================================================== */
+async function getMonth(m, force){
+  if (S.monthCache[m] && !force) return S.monthCache[m];
+  try{ const j = await api('getMonth', {month:m}); if (j.ok){ S.monthCache[m] = j; return j; } }catch(e){}
+  return {days:{}, byCat:{}, items:[], total:0};
+}
+function openCal(){ S.calMonth = S.date.slice(0,7); $('#calModal').classList.add('on'); renderCal(); }
+async function renderCal(){
+  const [y, m] = S.calMonth.split('-').map(Number);
+  $('#cLabel').textContent = MTH_FULL[m-1] + ' ' + (y+543);
+  const t = todayStr(), minD = addDays(t, -(cfg.maxBackdate||35));
+  $('#cNext').disabled = S.calMonth >= t.slice(0,7);
+  $('#cPrev').disabled = S.calMonth <= minD.slice(0,7);
+  const draw = data => {
+    const first = new Date(y, m-1, 1).getDay(), nd = new Date(y, m, 0).getDate();
+    let h = WD_S.map((w,i) => `<div class="wd ${i===0?'sun':''}">${w}</div>`).join('');
+    for (let i=0;i<first;i++) h += '<div></div>';
+    for (let d=1; d<=nd; d++){
+      const s = y+'-'+pad(m)+'-'+pad(d), info = data && data.days[s];
+      const dis = s > t || s < minD;
+      h += `<button data-d="${s}" class="${s===t?'today':''} ${s===S.date?'sel':''}" ${dis?'disabled':''}>${d}${info?`<i class="${info.off && !info.pts?'off':''}"></i>`:''}</button>`;
+    }
+    $('#cGrid').innerHTML = h;
+  };
+  draw(S.monthCache[S.calMonth]);
+  const data = await getMonth(S.calMonth);
+  if ($('#calModal').classList.contains('on') && S.calMonth === y+'-'+pad(m)) draw(data);
+}
+function shiftMonth(m, n){ const [y,mm] = m.split('-').map(Number); const d = new Date(y, mm-1+n, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); }
+function closeModals(){ $$('.modal').forEach(x => x.classList.remove('on')); }
+
+/* =====================================================================
+   SUMMARY
+   ===================================================================== */
+function setView(v){
+  S.view = v;
+  $$('.bottomnav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $('#view-record').style.display = v==='record' ? '' : 'none';
+  $('#view-summary').style.display = v==='summary' ? '' : 'none';
+  $('#saveBar').style.display = v==='record' ? '' : 'none';
+  $('#dateBar').style.display = v==='record' ? '' : 'none';
+  $('#tabs').style.display = v==='record' ? '' : 'none';
+  if (v === 'summary') renderSummary(true);
+  window.scrollTo(0,0);
+}
+async function renderSummary(force){
+  const m = S.sumMonth;
+  $('#mLabel').textContent = thMonth(m);
+  $('#mNext').disabled = m >= todayStr().slice(0,7);
+  busy(true); const j = await getMonth(m, force); busy(false);
+  const dayKeys = Object.keys(j.days||{}).sort().reverse();
+  const workDays = dayKeys.filter(k => j.days[k].pts > 0).length;
+  $('#sTotal').textContent = nf(j.total || 0);
+  $('#sDays').textContent = workDays + ' วันที่ลงข้อมูล';
+  $('#sAvg').textContent = workDays ? 'เฉลี่ย ' + nf(j.total / workDays) + ' /วัน' : '';
+  const cats = myCats(), max = Math.max(1, ...cats.map(c => j.byCat?.[c.id] || 0));
+  $('#sCats').innerHTML = cats.map(c => { const v = j.byCat?.[c.id] || 0;
+    return `<div class="bar"><div class="lab"><span>${esc(c.id.length<=1?c.id+' · ':'')}${esc(c.name)}</span><b>${nf(v)}</b></div>
+      <div class="tr"><i style="width:${v/max*100}%;background:${esc(c.color)}"></i></div></div>`; }).join('');
+  $('#sDaysList').innerHTML = dayKeys.length ? dayKeys.map(k => { const d = j.days[k], dt = parse(k);
+    return `<button data-d="${k}"><span class="d">${WD_S[dt.getDay()]} ${dt.getDate()}</span><span>${thDate(k).replace(/^วัน\S+ /,'')}</span>
+      ${d.pts>0 ? `<span class="p">${nf(d.pts)}</span>` : '<span class="offp">ไม่ได้ปฏิบัติงาน/ลา</span>'}</button>`; }).join('')
+    : '<div class="empty">ยังไม่มีข้อมูลในเดือนนี้</div>';
+  $('#sTop').innerHTML = (j.items||[]).slice(0,8).map(i =>
+    `<div><b style="color:var(--muted);min-width:46px">${esc(i.code)}</b><span>${esc(i.name)}</span><span class="q">${i.qty} × · ${nf(i.pts)}</span></div>`).join('')
+    || '<div class="empty" style="display:block">—</div>';
+}
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+$$('.rolecard').forEach(b => b.onclick = () => openLogin(b.dataset.role));
+$('#btnBackHome').onclick = goHome;
+$('#nameSearch').oninput = renderNames;
+$('#nameList').onclick = e => { const b = e.target.closest('button[data-id]'); if (b) selectMember(b.dataset.id); };
+$('#btnLogin').onclick = doLogin;
+$('#pinIn').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+$('#btnReg').onclick = doRegister;
+
+$('#tabs').onclick = e => { const b = e.target.closest('.tab'); if (!b) return; S.cat = b.dataset.cat; renderTabs(); renderPanel(); window.scrollTo({top:0, behavior:'smooth'}); };
+$('#panel').addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const code = b.closest('.item').dataset.code;
+  setQty(code, (S.qty[code]||0) + (b.dataset.act === '+' ? 1 : -1));
+  if (navigator.vibrate) navigator.vibrate(8);
+});
+$('#panel').addEventListener('change', e => { if (e.target.matches('.stepper input')) setQty(e.target.closest('.item').dataset.code, e.target.value); });
+$('#panel').addEventListener('focusin', e => { if (e.target.matches('.stepper input')) e.target.select(); });
+$('#offChk').onchange = e => {
+  S.off = e.target.checked;
+  if (S.off && Object.keys(S.qty).length && !confirm('ติ๊ก “ไม่ได้ปฏิบัติงาน/ลา” จะล้างกิจกรรมของวันนี้ ต้องการดำเนินการต่อหรือไม่?')){ S.off = false; e.target.checked = false; return; }
+  if (S.off) S.qty = {};
+  renderTabs(); renderPanel(); renderTotals();
+};
+$('#btnSave').onclick = saveDay;
+$('#dPrev').onclick = () => changeDate(addDays(S.date, -1));
+$('#dNext').onclick = () => changeDate(addDays(S.date, 1));
+$('#dOpen').onclick = openCal;
+$('#cPrev').onclick = () => { S.calMonth = shiftMonth(S.calMonth, -1); renderCal(); };
+$('#cNext').onclick = () => { S.calMonth = shiftMonth(S.calMonth, 1); renderCal(); };
+$('#cGrid').onclick = e => { const b = e.target.closest('button[data-d]'); if (!b || b.disabled) return; closeModals(); changeDate(b.dataset.d); };
+$('#cToday').onclick = () => { closeModals(); changeDate(todayStr()); };
+$('#cClose').onclick = closeModals;
+$$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+
+$$('.bottomnav button').forEach(b => b.onclick = () => setView(b.dataset.view));
+$('#mPrev').onclick = () => { S.sumMonth = shiftMonth(S.sumMonth, -1); renderSummary(); };
+$('#mNext').onclick = () => { S.sumMonth = shiftMonth(S.sumMonth, 1); renderSummary(); };
+$('#sDaysList').onclick = async e => { const b = e.target.closest('button[data-d]'); if (!b) return;
+  if (diffDays(todayStr(), b.dataset.d) > (cfg.maxBackdate||35)) { toast('เกินระยะเวลาที่แก้ไขย้อนหลังได้', 'warn'); return; }
+  setView('record'); await changeDate(b.dataset.d); };
+
+$('#btnMenu').onclick = () => $('#menuModal').classList.add('on');
+$('#mClose').onclick = closeModals;
+$('#mLogout').onclick = () => doLogout(false);
+$('#mRefresh').onclick = async () => { closeModals(); await loadConfig(true); renderTabs(); renderPanel(); renderTotals(); toast('อัปเดตเกณฑ์คะแนนแล้ว', 'ok'); };
+$('#mChangePin').onclick = () => { closeModals(); $('#cpOld').value=''; $('#cpNew').value=''; $('#cpErr').textContent=''; $('#pinModal').classList.add('on'); };
+$('#cpCancel').onclick = closeModals;
+$('#cpOk').onclick = async () => {
+  const o = $('#cpOld').value.trim(), n = $('#cpNew').value.trim();
+  if (!/^\d{4,6}$/.test(n)) return $('#cpErr').textContent = 'PIN ใหม่ต้องเป็นตัวเลข 4–6 หลัก';
+  busy(true);
+  try{ const j = await api('changePin', {oldPin:o, newPin:n}); if (!j.ok) return $('#cpErr').textContent = j.error;
+    closeModals(); toast('เปลี่ยน PIN แล้ว', 'ok'); }
+  catch(e){ $('#cpErr').textContent = 'เชื่อมต่อไม่ได้'; } finally{ busy(false); }
+};
+window.addEventListener('beforeunload', e => { if (session && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- start ---------- */
+if (session) openMain(); else goHome();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
