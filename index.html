@@ -76,7 +76,7 @@ input,select{font:inherit}
 .err{color:#c0392b;font-size:13px;min-height:18px;margin:2px 0 8px}
 
 /* ---------- MAIN ---------- */
-#scr-main{padding-bottom:calc(140px + var(--safe-b))}
+#scr-main{padding-bottom:calc(150px + var(--safe-b))}
 .topbar{position:sticky;top:0;z-index:20;background:rgba(255,251,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar .row{display:flex;align-items:center;gap:10px;padding:8px 12px}
 .topbar img{width:38px;height:38px;object-fit:contain}
@@ -132,13 +132,15 @@ input,select{font:inherit}
 .item.has .stepper button,.item.has .stepper input{color:#fff}
 .rule{font-size:12.5px;color:#6b5a45;background:#fff8e6;padding:10px 16px;border-top:1px solid #f3ede5}
 
-.savebar{position:fixed;left:0;right:0;bottom:calc(60px + var(--safe-b));z-index:30;padding:0 12px}
-.savebar .in{max-width:536px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-.savebar .tot small{display:block;font-size:11.5px;opacity:.7}
-.savebar .tot b{font-size:20px}
-.savebar .btn{width:auto;margin-left:auto;padding:12px 20px;background:#2f5a3f;color:#d9f2df}
-.savebar .btn.dirty{background:var(--sun);color:var(--ink);animation:pulse 1.6s infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,196,20,.35)}}
+.savefab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(74px + var(--safe-b));z-index:30;display:flex;align-items:center;gap:6px;
+  padding:11px 20px;border-radius:99px;background:var(--leaf);color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 20px rgba(23,51,38,.28);transition:opacity .2s,transform .2s}
+.savefab .cnt{background:var(--sun);color:var(--ink);border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
+.savefab:disabled{opacity:0;transform:translateY(12px);pointer-events:none}
+.savefab:active{transform:scale(.96)}
+.dayitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1ecd9}
+.dayitem .nm{flex:1;font-size:14px}.dayitem .nm b{color:var(--leaf);margin-right:4px}
+.dayitem .q{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dayitem .del{width:34px;height:34px;border-radius:10px;background:#fdecea;color:#c0392b;font-size:16px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 .bottomnav .in{max-width:560px;margin:0 auto;display:flex}
 .bottomnav button{flex:1;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);gap:2px}
@@ -274,7 +276,6 @@ input,select{font:inherit}
   </div></div>
 
   <div class="wrap" id="view-record" style="padding-top:10px">
-    <label class="offrow" id="offRow"><input type="checkbox" id="offChk"> <span>วันนี้ไม่ได้ปฏิบัติงาน / ลา <small style="opacity:.7">(ไม่ต้องรับแจ้งเตือนวันนั้น)</small></span></label>
     <div class="panel" id="panel"></div>
   </div>
 
@@ -290,15 +291,12 @@ input,select{font:inherit}
         <div class="row"><span id="sDays">0 วันที่ลงข้อมูล</span><span id="sAvg"></span></div>
       </div>
       <div class="card"><h4>แยกตามหมวด</h4><div id="sCats"></div></div>
-      <div class="card"><h4>รายวัน <small style="color:var(--muted);font-weight:400">(แตะเพื่อแก้ไข)</small></h4><div class="daylist" id="sDaysList"></div></div>
+      <div class="card"><h4>รายวัน <small style="color:var(--muted);font-weight:400">(แตะเพื่อดู/ลบรายการ)</small></h4><div class="daylist" id="sDaysList"></div></div>
       <div class="card"><h4>กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="sTop"></div></div>
     </div>
   </div>
 
-  <div class="savebar" id="saveBar"><div class="in">
-    <div class="tot"><small id="totLabel">รวมวันนี้</small><b id="dayTotal">0</b> <small style="display:inline">คะแนน</small></div>
-    <button class="btn" id="btnSave">บันทึก</button>
-  </div></div>
+  <button class="savefab" id="btnSave" disabled>💾 บันทึก <span class="cnt" id="saveCnt">0</span></button>
   <nav class="bottomnav"><div class="in">
     <button class="on" data-view="record"><span>✍️</span>บันทึก</button>
     <button data-view="summary"><span>📊</span>สรุปของฉัน</button>
@@ -316,6 +314,13 @@ input,select{font:inherit}
 </div></div>
 
 <!-- menu -->
+<div class="modal" id="dayModal"><div class="sheet">
+  <h3 id="dmTitle">-</h3>
+  <div id="dmList" style="max-height:52vh;overflow:auto"></div>
+  <div style="text-align:right;font-weight:700;margin:10px 0" id="dmTotal"></div>
+  <div class="row2"><button class="btn ghost" id="dmClose">ปิด</button><button class="btn" id="dmAdd">+ เพิ่มรายการวันนี้</button></div>
+</div></div>
+
 <div class="modal" id="menuModal"><div class="sheet menu">
   <h3>เมนู</h3>
   <button id="mChangePin">🔑 เปลี่ยน PIN</button>
@@ -390,7 +395,7 @@ const busy = on => $('#loading').classList.toggle('on', !!on);
 /* ---------- state ---------- */
 let session = LS.get('p4p_session', null);   // {id,name,role,token}
 let cfg = LS.get('p4p_cfg', null);           // {members,cats,items,maxBackdate}
-let S = { role:null, selMember:null, date:todayStr(), qty:{}, saved:{}, off:false, savedOff:false, cat:null,
+let S = { reqId:null, role:null, selMember:null, date:todayStr(), qty:{}, saved:{}, off:false, savedOff:false, cat:null,
           view:'record', calMonth:null, monthCache:{}, sumMonth:todayStr().slice(0,7) };
 
 /* =====================================================================
@@ -434,29 +439,35 @@ async function demoApi(p){
       if (db.pins[p.memberId] !== p.oldPin) return {ok:false, error:'PIN เดิมไม่ถูกต้อง'};
       db.pins[p.memberId] = p.newPin; demoSave(db); return {ok:true};
     case 'getDay': {
-      const mine = db.rows.filter(r => r.mid===p.memberId && r.date===p.date);
-      return {ok:true, off: mine.some(r=>r.code==='OFF'), entries: mine.filter(r=>r.code!=='OFF').map(r=>({code:r.code, qty:r.qty, pts:r.pts}))};
+      const by = {};
+      db.rows.filter(r => r.mid===p.memberId && r.date===p.date && r.code!=='OFF').forEach(r => {
+        by[r.code] = by[r.code] || {code:r.code, name:r.item, qty:0, pts:0}; by[r.code].qty += r.qty; by[r.code].pts += r.pts; });
+      const entries = Object.values(by);
+      return {ok:true, entries, total: entries.reduce((s,e)=>s+e.pts,0)};
+    }
+    case 'deleteEntries': {
+      db.rows = db.rows.filter(r => !(r.mid===p.memberId && r.date===p.date && (!p.code || r.code===p.code))); demoSave(db);
+      return demoApi({action:'getDay', memberId:p.memberId, date:p.date});
     }
     case 'saveDay': {
       const items = DEFAULT_CATALOG.items.filter(i => i.role===me.role);
       const by = Object.fromEntries(items.map(i => [i.code, i]));
-      const others = db.rows.filter(r => !(r.mid===p.memberId && r.date===p.date));
-      const mineOther = others.filter(r => r.mid===p.memberId);
+      const mine = db.rows.filter(r => r.mid===p.memberId);
+      const dayTot = () => db.rows.filter(r => r.mid===p.memberId && r.date===p.date).reduce((s,r)=>s+r.pts,0);
+      if (p.requestId && mine.some(r => r.req===p.requestId)) return {ok:true, duplicate:true, added:0, dayTotal:dayTot(), warnings:[]};
       const warnings = [], out = [];
-      if (p.off) out.push({mid:p.memberId, date:p.date, month:p.date.slice(0,7), cat:'-', code:'OFF', item:'ไม่ได้ปฏิบัติงาน/ลา', qty:0, pts:0});
-      else (p.entries||[]).forEach(e => {
+      (p.entries||[]).forEach(e => {
         const it = by[e.code]; let q = Math.floor(+e.qty); if (!it || q<=0) return;
         if (it.cap){
-          const used = it.cap.per==='day' ? 0 : mineOther.filter(r => r.code===e.code &&
-            (it.cap.per==='month' ? r.month===p.date.slice(0,7) : fiscal(r.date)===fiscal(p.date))).reduce((s,r)=>s+r.qty,0);
+          const used = mine.filter(r => r.code===e.code && (it.cap.per==='day' ? r.date===p.date :
+            it.cap.per==='month' ? r.month===p.date.slice(0,7) : fiscal(r.date)===fiscal(p.date))).reduce((s,r)=>s+r.qty,0);
           const allow = Math.max(0, it.cap.n - used);
-          if (q > allow){ warnings.push(e.code+': เกินเพดาน '+it.cap.text+' → นับได้ '+allow); q = allow; }
+          if (q > allow){ warnings.push(e.code+' เกินเพดาน '+it.cap.text+(allow?' → นับได้ '+allow:' → ครบเพดานแล้ว')); q = allow; }
         }
-        if (q>0) out.push({mid:p.memberId, date:p.date, month:p.date.slice(0,7), cat:it.cat, code:e.code, item:it.name, qty:q, pts:Math.round(q*it.pts*1000)/1000});
+        if (q>0) out.push({mid:p.memberId, date:p.date, month:p.date.slice(0,7), cat:it.cat, code:e.code, item:it.name, qty:q, pts:Math.round(q*it.pts*1000)/1000, req:p.requestId});
       });
-      db.rows = others.concat(out); demoSave(db);
-      return {ok:true, saved:out.length, total: out.reduce((s,r)=>s+r.pts,0), warnings,
-              entries: out.filter(r=>r.code!=='OFF').map(r=>({code:r.code, qty:r.qty, pts:r.pts}))};
+      db.rows = db.rows.concat(out); demoSave(db);
+      return {ok:true, saved:out.length, added: out.reduce((s,r)=>s+r.pts,0), dayTotal: dayTot(), warnings};
     }
     case 'getMonth': {
       const mine = db.rows.filter(r => r.mid===p.memberId && r.month===p.month);
@@ -596,25 +607,10 @@ async function openMain(){
   await loadDay(todayStr());
 }
 
-function isDirty(){
-  if (S.off !== S.savedOff) return true;
-  const keys = new Set([...Object.keys(S.qty), ...Object.keys(S.saved)]);
-  for (const k of keys) if ((S.qty[k]||0) !== (S.saved[k]||0)) return true;
-  return false;
-}
+function isDirty(){ return Object.values(S.qty).some(q => q > 0); }
 
 async function loadDay(date){
-  S.date = date; renderDateBar();
-  busy(true);
-  try{
-    const j = await api('getDay', {date});
-    if (!j.ok) throw new Error(j.error);
-    S.saved = {}; (j.entries||[]).forEach(e => S.saved[e.code] = (S.saved[e.code]||0) + e.qty);
-    S.qty = {...S.saved}; S.off = S.savedOff = !!j.off;
-  }catch(e){
-    S.saved = {}; S.qty = {}; S.off = S.savedOff = false;
-    if (!/เข้าสู่ระบบ/.test(e.message)) toast('โหลดข้อมูลวันนี้ไม่ได้', 'err');
-  }finally{ busy(false); }
+  S.date = date; S.qty = {}; S.reqId = null; renderDateBar();
   renderTabs(); renderPanel(); renderTotals();
 }
 
@@ -651,8 +647,6 @@ function renderTabs(){
 function renderPanel(){
   const c = myCats().find(x => x.id === S.cat); if (!c) { $('#panel').innerHTML=''; return; }
   const p = $('#panel'); p.style.setProperty('--cat', c.color);
-  p.classList.toggle('off', S.off);
-  $('#offChk').checked = S.off; $('#offRow').classList.toggle('on', S.off);
   const items = myItems().filter(i => i.cat === c.id);
   let html = `<div class="phead"><span class="ptot" id="catTot">${nf(catTotal(c.id))}<small>คะแนนหมวดนี้</small></span>
     <h3>${esc(c.id.length<=1 ? 'หมวด '+c.id+' · ' : '')}${esc(c.name)}</h3><small>${esc(c.en||'')}</small></div>`;
@@ -691,30 +685,49 @@ function setQty(code, q){
   renderTotals();
 }
 function renderTotals(){
-  const total = S.off ? 0 : myItems().reduce((s,i) => s + (S.qty[i.code]||0) * i.pts, 0);
-  $('#dayTotal').textContent = nf(total);
-  $('#totLabel').textContent = S.date === todayStr() ? 'รวมวันนี้' : 'รวม ' + thDate(S.date).replace(/^วัน\S+ /,'');
-  const b = $('#btnSave'); const d = isDirty();
-  b.classList.toggle('dirty', d); b.textContent = d ? 'บันทึก' : 'บันทึกแล้ว ✓';
+  const n = Object.values(S.qty).filter(q => q > 0).length;
+  $('#btnSave').disabled = n === 0;
+  $('#saveCnt').textContent = n;
 }
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 async function saveDay(){
-  if (!isDirty()){ toast('ข้อมูลเป็นปัจจุบันแล้ว', 'ok', 1400); return; }
   const entries = Object.entries(S.qty).filter(([,q]) => q > 0).map(([code, qty]) => ({code, qty}));
-  if (!S.off && !entries.length && !Object.keys(S.saved).length){ toast('ยังไม่ได้เลือกกิจกรรม'); return; }
+  if (!entries.length) return;
+  S.reqId = S.reqId || uuid();                     // ใช้ id เดิมถ้าส่งซ้ำหลังเน็ตหลุด → ไม่บันทึกซ้ำ
   const btn = $('#btnSave'); btn.disabled = true; busy(true);
   try{
-    const j = await api('saveDay', {date:S.date, entries, off:S.off});
+    const j = await api('saveDay', {date:S.date, entries, requestId:S.reqId});
     if (!j.ok) throw new Error(j.error);
-    S.saved = {}; (j.entries||[]).forEach(e => S.saved[e.code] = e.qty);
-    S.qty = {...S.saved}; S.savedOff = S.off;
+    S.qty = {}; S.reqId = null;
     delete S.monthCache[S.date.slice(0,7)];
     renderTabs(); renderPanel(); renderTotals();
-    if (j.warnings && j.warnings.length) toast('บันทึกแล้ว แต่ ' + j.warnings.join(' · '), 'warn', 6000);
-    else toast(S.off ? 'บันทึก “ไม่ได้ปฏิบัติงาน/ลา” แล้ว' : 'บันทึกแล้ว ✓ รวม ' + nf(j.total) + ' คะแนน', 'ok');
+    const msg = 'บันทึกแล้ว +' + nf(j.added || 0) + ' · รวม' + (S.date === todayStr() ? 'วันนี้ ' : 'วันนั้น ') + nf(j.dayTotal || 0) + ' คะแนน';
+    if (j.warnings && j.warnings.length) toast(msg + ' (' + j.warnings.join(' · ') + ')', 'warn', 6000);
+    else toast(msg, 'ok', 3200);
   }catch(e){
+    renderTotals();
     toast(e.message && !/fetch/i.test(e.message) ? e.message : 'บันทึกไม่สำเร็จ กรุณาลองใหม่', 'err', 4000);
-  }finally{ btn.disabled = false; busy(false); }
+  }finally{ busy(false); }
+}
+
+/* ---------- รายการที่บันทึกแล้วของวัน (ดู/ลบ) ---------- */
+let dmDate = null;
+async function openDayModal(date){
+  dmDate = date;
+  $('#dmTitle').textContent = thDate(date);
+  $('#dmList').innerHTML = '<div class="empty">กำลังโหลด…</div>'; $('#dmTotal').textContent = '';
+  $('#dmAdd').style.display = diffDays(todayStr(), date) > (cfg.maxBackdate||35) ? 'none' : '';
+  $('#dayModal').classList.add('on');
+  try{ const j = await api('getDay', {date}); drawDayModal(j); }catch(e){ $('#dmList').innerHTML = '<div class="empty">โหลดไม่ได้</div>'; }
+}
+function drawDayModal(j){
+  const es = j.entries || [];
+  $('#dmList').innerHTML = es.length ? es.map(e => { const it = itemBy(e.code);
+    return `<div class="dayitem"><div class="nm"><b>${esc(e.code)}</b>${esc(it ? it.name : e.name || '')}</div>
+      <span class="q">${e.qty} × · ${nf(e.pts)}</span><button class="del" data-code="${esc(e.code)}" aria-label="ลบ">🗑</button></div>`; }).join('')
+    : '<div class="empty">ยังไม่มีรายการ</div>';
+  $('#dmTotal').textContent = es.length ? 'รวม ' + nf(j.total || 0) + ' คะแนน' : '';
 }
 
 /* =====================================================================
@@ -758,7 +771,7 @@ function setView(v){
   $$('.bottomnav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   $('#view-record').style.display = v==='record' ? '' : 'none';
   $('#view-summary').style.display = v==='summary' ? '' : 'none';
-  $('#saveBar').style.display = v==='record' ? '' : 'none';
+  $('#btnSave').style.display = v==='record' ? '' : 'none';
   $('#dateBar').style.display = v==='record' ? '' : 'none';
   $('#tabs').style.display = v==='record' ? '' : 'none';
   if (v === 'summary') renderSummary(true);
@@ -807,12 +820,6 @@ $('#panel').addEventListener('click', e => {
 });
 $('#panel').addEventListener('change', e => { if (e.target.matches('.stepper input')) setQty(e.target.closest('.item').dataset.code, e.target.value); });
 $('#panel').addEventListener('focusin', e => { if (e.target.matches('.stepper input')) e.target.select(); });
-$('#offChk').onchange = e => {
-  S.off = e.target.checked;
-  if (S.off && Object.keys(S.qty).length && !confirm('ติ๊ก “ไม่ได้ปฏิบัติงาน/ลา” จะล้างกิจกรรมของวันนี้ ต้องการดำเนินการต่อหรือไม่?')){ S.off = false; e.target.checked = false; return; }
-  if (S.off) S.qty = {};
-  renderTabs(); renderPanel(); renderTotals();
-};
 $('#btnSave').onclick = saveDay;
 $('#dPrev').onclick = () => changeDate(addDays(S.date, -1));
 $('#dNext').onclick = () => changeDate(addDays(S.date, 1));
@@ -827,10 +834,18 @@ $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m)
 $$('.bottomnav button').forEach(b => b.onclick = () => setView(b.dataset.view));
 $('#mPrev').onclick = () => { S.sumMonth = shiftMonth(S.sumMonth, -1); renderSummary(); };
 $('#mNext').onclick = () => { S.sumMonth = shiftMonth(S.sumMonth, 1); renderSummary(); };
-$('#sDaysList').onclick = async e => { const b = e.target.closest('button[data-d]'); if (!b) return;
-  if (diffDays(todayStr(), b.dataset.d) > (cfg.maxBackdate||35)) { toast('เกินระยะเวลาที่แก้ไขย้อนหลังได้', 'warn'); return; }
-  setView('record'); await changeDate(b.dataset.d); };
-
+$('#sDaysList').onclick = e => { const b = e.target.closest('button[data-d]'); if (b) openDayModal(b.dataset.d); };
+$('#dmClose').onclick = closeModals;
+$('#dmAdd').onclick = async () => { closeModals(); setView('record'); await changeDate(dmDate); };
+$('#dmList').onclick = async e => {
+  const b = e.target.closest('.del'); if (!b) return;
+  if (diffDays(todayStr(), dmDate) > (cfg.maxBackdate||35)) { toast('เกินระยะเวลาที่แก้ไขย้อนหลังได้', 'warn'); return; }
+  if (!confirm('ลบรายการ ' + b.dataset.code + ' ของวันนี้ทั้งหมด?')) return;
+  busy(true);
+  try{ const j = await api('deleteEntries', {date:dmDate, code:b.dataset.code}); if (!j.ok) throw new Error(j.error);
+    drawDayModal(j); delete S.monthCache[dmDate.slice(0,7)]; renderSummary(true); toast('ลบแล้ว', 'ok'); }
+  catch(err){ toast(err.message || 'ลบไม่สำเร็จ', 'err'); } finally{ busy(false); }
+};
 $('#btnMenu').onclick = () => $('#menuModal').classList.add('on');
 $('#mClose').onclick = closeModals;
 $('#mLogout').onclick = () => doLogout(false);
