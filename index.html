@@ -77,7 +77,7 @@ input,select{font:inherit}
 .err{color:#c0392b;font-size:13px;min-height:18px;margin:2px 0 8px}
 
 /* ---------- MAIN ---------- */
-#scr-main{padding-bottom:calc(150px + var(--safe-b))}
+#scr-main{padding-bottom:calc(90px + var(--safe-b))}
 .topbar{position:sticky;top:0;z-index:20;background:rgba(255,251,234,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .topbar .row{display:flex;align-items:center;gap:10px;padding:8px 12px}
 .topbar img{width:38px;height:38px;object-fit:contain}
@@ -133,10 +133,11 @@ input,select{font:inherit}
 .item.has .stepper button,.item.has .stepper input{color:#fff}
 .rule{font-size:12.5px;color:#6b5a45;background:#fff8e6;padding:10px 16px;border-top:1px solid #f3ede5}
 
-.savefab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(74px + var(--safe-b));z-index:30;display:flex;align-items:center;gap:6px;
-  padding:11px 20px;border-radius:99px;background:var(--leaf);color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 20px rgba(23,51,38,.28);transition:opacity .2s,transform .2s}
+.savecell{flex:1;display:flex;align-items:center;justify-content:flex-end;padding-right:14px}
+.bottomnav .savefab{flex:none;height:auto;flex-direction:row;display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:99px;background:var(--leaf);color:#fff;font-weight:600;font-size:15px;box-shadow:0 6px 16px rgba(23,51,38,.25);transition:opacity .2s,transform .15s}
 .savefab .cnt{background:var(--sun);color:var(--ink);border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
-.savefab:disabled{opacity:0;transform:translateY(12px);pointer-events:none}
+.bottomnav .savefab:disabled{background:#d9dfd6;color:#8a978c;box-shadow:none}
+.bottomnav .savefab:disabled .cnt{display:none}
 .savefab:active{transform:scale(.96)}
 .dayitem{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1ecd9}
 .dayitem .nm{flex:1;font-size:14px}.dayitem .nm b{color:var(--leaf);margin-right:4px}
@@ -297,10 +298,10 @@ input,select{font:inherit}
     </div>
   </div>
 
-  <button class="savefab" id="btnSave" disabled>💾 บันทึก <span class="cnt" id="saveCnt">0</span></button>
   <nav class="bottomnav"><div class="in">
-    <button class="on" data-view="record"><span>✍️</span>บันทึก</button>
+    <button class="on" data-view="record"><span>✍️</span>เลือกข้อมูล</button>
     <button data-view="summary"><span>📊</span>สรุปของฉัน</button>
+    <div class="savecell"><button class="savefab" id="btnSave" disabled>💾 บันทึก <span class="cnt" id="saveCnt">0</span></button></div>
   </div></nav>
 </section>
 
@@ -769,10 +770,10 @@ function closeModals(){ $$('.modal').forEach(x => x.classList.remove('on')); }
    ===================================================================== */
 function setView(v){
   S.view = v;
-  $$('.bottomnav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  $$('.bottomnav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   $('#view-record').style.display = v==='record' ? '' : 'none';
   $('#view-summary').style.display = v==='summary' ? '' : 'none';
-  $('#btnSave').style.display = v==='record' ? '' : 'none';
+  $('#btnSave').style.visibility = v==='record' ? '' : 'hidden';
   $('#dateBar').style.display = v==='record' ? '' : 'none';
   $('#tabs').style.display = v==='record' ? '' : 'none';
   if (v === 'summary') renderSummary(true);
@@ -832,7 +833,7 @@ $('#cToday').onclick = () => { closeModals(); changeDate(todayStr()); };
 $('#cClose').onclick = closeModals;
 $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
 
-$$('.bottomnav button').forEach(b => b.onclick = () => setView(b.dataset.view));
+$$('.bottomnav button[data-view]').forEach(b => b.onclick = () => setView(b.dataset.view));
 $('#mPrev').onclick = () => { S.sumMonth = shiftMonth(S.sumMonth, -1); renderSummary(); };
 $('#mNext').onclick = () => { S.sumMonth = shiftMonth(S.sumMonth, 1); renderSummary(); };
 $('#sDaysList').onclick = e => { const b = e.target.closest('button[data-d]'); if (b) openDayModal(b.dataset.d); };
