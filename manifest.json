@@ -1,6 +1,6 @@
 {
-  "name": "P4P Anes รายบุคคล",
-  "short_name": "P4P รายบุคคล",
+  "name": "P4P",
+  "short_name": "P4P",
   "description": "บันทึกแต้มภาระงาน P4P รายบุคคล กลุ่มงานการพยาบาลวิสัญญี",
   "start_url": "./",
   "scope": "./",
