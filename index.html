@@ -941,7 +941,6 @@ function setView(v){
   $('#view-admin').style.display = v==='admin' ? '' : 'none';
   if (v !== 'record' && S.viewRole) { S.viewRole = null; S.qty = {}; S.cat = myCats()[0]?.id; renderTabs(); renderPanel(); }
   renderPreviewBar();
-  $('#btnSave').style.visibility = v==='record' ? '' : 'hidden';
   $('#dateBar').style.display = v==='record' ? '' : 'none';
   $('#heroSum').style.display = v==='summary' ? '' : 'none';
   $('.hero').style.paddingBottom = v==='record' ? '' : '6px';
