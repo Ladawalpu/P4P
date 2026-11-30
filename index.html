@@ -55,7 +55,9 @@ input,select{font:inherit}
 .demo-badge{display:inline-block;margin-top:10px;background:#fff3c4;color:#8a6a00;border-radius:99px;padding:3px 12px;font-size:12px}
 
 /* ---------- LOGIN ---------- */
-.lhead{padding:calc(18px + env(safe-area-inset-top,0px)) 18px 22px;color:#fff;border-radius:0 0 26px 26px;background:var(--rc,var(--coral))}
+.lhead{padding:calc(18px + env(safe-area-inset-top,0px)) 18px 22px;color:#fff;border-radius:0 0 26px 26px;background:linear-gradient(135deg,#17702F,#1F8A3B 45%,#E0A800);position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(15,77,34,.25)}
+.lhead::after{content:"";position:absolute;right:-10px;bottom:-20px;width:120px;height:120px;background:url(logo.png) center/contain no-repeat;opacity:.45;transform:rotate(-12deg);pointer-events:none}
+.lhead .wrap{position:relative;z-index:1}
 .lhead .back{font-size:15px;opacity:.9;padding:6px 0}
 .lhead h2{margin:8px 0 0;font-size:22px}
 .lhead p{margin:2px 0 0;opacity:.9}
@@ -83,9 +85,10 @@ input,select{font:inherit}
 /* ---------- MAIN ---------- */
 #scr-main{padding-bottom:calc(90px + var(--safe-b))}
 .topbar{position:sticky;top:0;z-index:20;background:rgba(255,251,234,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hero{background:linear-gradient(160deg,#0F4D22 0%,#17702F 55%,#1F8A3B 100%);color:#fff;padding-top:env(safe-area-inset-top,0px);
+.hero{background:linear-gradient(135deg,#17702F,#1F8A3B 45%,#E0A800);color:#fff;padding-top:env(safe-area-inset-top,0px);
   border-radius:0 0 22px 22px;box-shadow:0 6px 18px rgba(15,77,34,.28);position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,20,.28),transparent 70%);pointer-events:none}
+.hero::after{content:"";position:absolute;right:-14px;bottom:-22px;width:120px;height:120px;background:url(logo.png) center/contain no-repeat;opacity:.45;transform:rotate(-12deg);pointer-events:none}
+.hero .wrap{position:relative;z-index:1}
 .topbar .row{display:flex;align-items:center;gap:10px;padding:10px 12px 6px;position:relative;z-index:1}
 .topbar img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
 .topbar .who{min-width:0}
@@ -101,6 +104,14 @@ input,select{font:inherit}
 .datebar{display:flex;align-items:center;gap:6px;padding:6px 12px 14px;position:relative;z-index:1}
 .datebar .nav{width:40px;height:44px;border-radius:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);font-size:20px;color:#fff}
 .datebar .nav:disabled{opacity:.3}
+.herosum{padding:2px 16px 16px;position:relative;z-index:1}
+.hmonth{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.hmonth b{flex:1;text-align:center;font-size:17px}
+.hmonth .nav{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);font-size:19px;color:#fff}
+.hmonth .nav:disabled{opacity:.3}
+.herosum small{opacity:.9;font-size:12.5px}
+.herosum .hv{font-size:28px;font-weight:700;line-height:1.15}
+.herosum .hrow{display:flex;gap:14px;font-size:12.5px;opacity:.95}
 .datebtn{flex:1;height:44px;border-radius:12px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.15)}
 .datebtn .cal{font-size:18px}
 .datebtn .tag{font-size:11px;font-weight:500;color:#fff;background:var(--leaf);border-radius:99px;padding:1px 8px}
@@ -119,7 +130,7 @@ input,select{font:inherit}
 
 .panel{margin:0 12px;border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 1px 0 var(--line),0 6px 20px rgba(29,43,54,.05);border-top:6px solid var(--cat)}
 .panel.off{opacity:.35;pointer-events:none;filter:grayscale(1)}
-.phead{padding:14px 16px 10px;background:color-mix(in srgb,var(--cat) 9%,#fff)}
+.phead{display:flow-root;padding:14px 16px 10px;background:color-mix(in srgb,var(--cat) 9%,#fff)}
 .phead h3{margin:0;font-size:17px;color:var(--cat)}
 .phead small{color:var(--muted)}
 .phead .ptot{float:right;text-align:right;font-weight:700;color:var(--cat)}
@@ -154,6 +165,31 @@ input,select{font:inherit}
 .dayitem .del{width:34px;height:34px;border-radius:10px;background:#fdecea;color:#c0392b;font-size:16px}
 .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:31;background:#fff;border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
 .bottomnav .in{max-width:560px;margin:0 auto;display:flex}
+.seg{display:flex;background:#efe9cf;border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:9px 4px;border-radius:10px;font-size:13.5px;color:var(--muted);font-weight:500}
+.seg button.on{background:#fff;color:var(--leaf);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:11.5px}
+.stat b{font-size:20px;color:var(--leaf)}
+.stat.hl{background:linear-gradient(135deg,#17702F,#1F8A3B);color:#fff;border:0}.stat.hl small{color:#d7eedb}.stat.hl b{color:#fff}
+.mrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid #f1ecd9}
+.mrow:last-child{border-bottom:0}
+.mrow .rk{width:24px;text-align:center;font-weight:700;color:var(--muted);font-size:13px}
+.mrow .dot{width:9px;height:9px;border-radius:50%;background:#cfd6cc;flex:none}
+.mrow .dot.on{background:#2fb34f;box-shadow:0 0 0 3px rgba(47,179,79,.18)}
+.mrow .mi{flex:1;min-width:0}
+.mrow .mi b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mi small{color:var(--muted);font-size:11.5px}
+.mrow .mi .tr{height:5px;border-radius:99px;background:#f1ecd9;margin-top:4px;overflow:hidden}
+.mrow .mi .tr i{display:block;height:100%;border-radius:99px}
+.mrow .pt{font-weight:700;font-size:14.5px;text-align:right;min-width:64px}
+.rtag{font-size:10.5px;padding:0 6px;border-radius:99px;color:#fff;margin-left:4px;vertical-align:1px}
+.rtag.RN{background:var(--leaf)}.rtag.PN{background:var(--teal)}
+.ntag{font-size:10.5px;padding:0 6px;border-radius:99px;background:#eee;color:#888;margin-left:4px}
+.previewbar{margin:0 12px 10px;padding:10px 12px;border-radius:14px;background:#fff3c4;color:#6b5200;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.previewbar button{margin-left:auto;background:#173326;color:#fff;border-radius:10px;padding:6px 10px;font-size:12.5px;white-space:nowrap}
+.pvbtns{display:flex;gap:8px}.pvbtns .btn{font-size:14px;padding:12px 8px}
 .bottomnav button{flex:1;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--muted);gap:2px}
 .bottomnav button span{font-size:20px}
 .bottomnav button.on{color:var(--coral);font-weight:600}
@@ -162,11 +198,11 @@ input,select{font:inherit}
 .sumwrap{padding:4px 12px}
 .monthnav{display:flex;align-items:center;gap:6px;margin:4px 0 12px}
 .monthnav b{flex:1;text-align:center;font-size:17px}
-.bigcard{border-radius:22px;padding:18px;color:#fff;background:linear-gradient(135deg,#17702F,#1F8A3B 45%,#E0A800);position:relative;overflow:hidden}
-.bigcard img{position:absolute;right:-10px;bottom:-14px;width:110px;opacity:.5;transform:rotate(-12deg)}
+.bigcard{border-radius:18px;padding:12px 16px;color:#fff;background:linear-gradient(135deg,#17702F,#1F8A3B 45%,#E0A800);position:relative;overflow:hidden}
+.bigcard img{position:absolute;right:-6px;bottom:-12px;width:72px;opacity:.5;transform:rotate(-12deg)}
 .bigcard small{opacity:.9}
-.bigcard .v{font-size:38px;font-weight:700;line-height:1.1;margin:4px 0}
-.bigcard .row{display:flex;gap:16px;font-size:13px;opacity:.95}
+.bigcard .v{font-size:26px;font-weight:700;line-height:1.15;margin:2px 0}
+.bigcard .row{display:flex;gap:14px;font-size:12.5px;opacity:.95}
 .card{background:#fff;border-radius:18px;padding:14px 16px;margin-top:12px;border:1px solid var(--line)}
 .card h4{margin:0 0 10px;font-size:15px}
 .bar{margin:8px 0}
@@ -283,25 +319,45 @@ input,select{font:inherit}
       <button class="datebtn" id="dOpen"><span class="cal">📅</span><span id="dLabel">-</span><span class="tag" id="dTag"></span></button>
       <button class="nav" id="dNext" aria-label="วันถัดไป">›</button>
     </div>
+    <div class="herosum" id="heroSum" style="display:none">
+      <div class="hmonth"><button class="nav" id="mPrev" aria-label="เดือนก่อนหน้า">‹</button><b id="mLabel">-</b><button class="nav" id="mNext" aria-label="เดือนถัดไป">›</button></div>
+      <small>คะแนนรวมเดือนนี้</small><div class="hv" id="sTotal">0</div>
+      <div class="hrow"><span id="sDays">0 วันที่ลงข้อมูล</span><span id="sAvg"></span></div>
+    </div>
   </div></div>
   <div class="wrap"><div class="tabs" id="tabs"></div></div></div>
 
   <div class="wrap" id="view-record" style="padding-top:10px">
+    <div class="previewbar" id="previewBar" style="display:none">👁 <span id="pvText"></span><button id="pvExit">กลับแอปของฉัน</button></div>
     <div class="panel" id="panel"></div>
+  </div>
+
+  <div class="wrap" id="view-admin" style="display:none">
+    <div class="sumwrap">
+      <div class="monthnav">
+        <button class="iconbtn" id="aPrev" style="margin:0;background:#fff;border:1px solid var(--line)">‹</button>
+        <b id="aLabel">-</b>
+        <button class="iconbtn" id="aNext" style="margin:0;background:#fff;border:1px solid var(--line)">›</button>
+      </div>
+      <div class="seg" id="aSeg">
+        <button data-r="ALL" class="on">ทั้งหมด</button><button data-r="RN">วิสัญญีพยาบาล</button><button data-r="PN">ผู้ช่วยวิสัญญี</button>
+      </div>
+      <div class="stats">
+        <div class="stat hl"><small>คะแนนรวมเดือนนี้</small><b id="aTotal">0</b></div>
+        <div class="stat"><small>ลงข้อมูลวันนี้</small><b id="aToday">0</b></div>
+        <div class="stat"><small>ลงทะเบียนแล้ว</small><b id="aReg">0</b></div>
+      </div>
+      <input class="search" id="aSearch" placeholder="🔍 ค้นหาชื่อ..." autocomplete="off">
+      <div class="card" style="margin-top:2px"><h4>คะแนนรายคน <small style="color:var(--muted);font-weight:400">(● เขียว = ลงข้อมูลวันนี้แล้ว · แตะเพื่อดูรายละเอียด)</small></h4><div id="aList"></div></div>
+      <div class="card"><h4>ดูหน้าแอปของแต่ละกลุ่ม</h4>
+        <div class="pvbtns"><button class="btn" data-pv="RN" style="background:var(--leaf)">วิสัญญีพยาบาล</button><button class="btn" data-pv="PN" style="background:var(--teal)">ผู้ช่วยวิสัญญี</button></div>
+        <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">เปิดดูรายการ/หมวดคะแนนของกลุ่มนั้น (โหมดดูตัวอย่าง บันทึกไม่ได้)</p></div>
+    </div>
   </div>
 
   <div class="wrap" id="view-summary" style="display:none">
     <div class="sumwrap">
-      <div class="monthnav">
-        <button class="iconbtn" id="mPrev" style="margin:0;background:#fff;border:1px solid var(--line)">‹</button>
-        <b id="mLabel">-</b>
-        <button class="iconbtn" id="mNext" style="margin:0;background:#fff;border:1px solid var(--line)">›</button>
-      </div>
-      <div class="bigcard"><img src="logo.png" alt="">
-        <small>คะแนนรวมเดือนนี้</small><div class="v" id="sTotal">0</div>
-        <div class="row"><span id="sDays">0 วันที่ลงข้อมูล</span><span id="sAvg"></span></div>
-      </div>
-      <div class="card"><h4>แยกตามหมวด</h4><div id="sCats"></div></div>
+      <div class="card" style="margin-top:4px"><h4>แยกตามหมวด</h4><div id="sCats"></div></div>
       <div class="card"><h4>รายวัน <small style="color:var(--muted);font-weight:400">(แตะเพื่อดู/ลบรายการ)</small></h4><div class="daylist" id="sDaysList"></div></div>
       <div class="card"><h4>กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="sTop"></div></div>
     </div>
@@ -310,6 +366,7 @@ input,select{font:inherit}
   <nav class="bottomnav"><div class="in">
     <button class="on" data-view="record"><span>✍️</span>เลือกข้อมูล</button>
     <button data-view="summary"><span>📊</span>สรุปของฉัน</button>
+    <button data-view="admin" id="navAdmin" style="display:none"><span>👑</span>ผู้ดูแล</button>
     <div class="savecell"><button class="savefab" id="btnSave" disabled>💾 บันทึก <span class="cnt" id="saveCnt">0</span></button></div>
   </div></nav>
 </section>
@@ -330,6 +387,16 @@ input,select{font:inherit}
   <div id="dmList" style="max-height:52vh;overflow:auto"></div>
   <div style="text-align:right;font-weight:700;margin:10px 0" id="dmTotal"></div>
   <div class="row2"><button class="btn ghost" id="dmClose">ปิด</button><button class="btn" id="dmAdd">+ เพิ่มรายการวันนี้</button></div>
+</div></div>
+
+<div class="modal" id="memModal"><div class="sheet" style="max-height:88vh;overflow:auto">
+  <h3 id="mmName">-</h3>
+  <div style="color:var(--muted);font-size:13px;margin:-6px 0 10px" id="mmSub"></div>
+  <div class="bigcard" style="padding:14px 16px"><small>คะแนนรวม</small><div class="v" id="mmTotal">0</div><div class="row"><span id="mmDays"></span></div></div>
+  <div class="card"><h4>แยกตามหมวด</h4><div id="mmCats"></div></div>
+  <div class="card"><h4>รายวัน</h4><div class="daylist" id="mmDayList"></div></div>
+  <div class="card"><h4>กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="mmTop"></div></div>
+  <div class="row2" style="margin-top:12px"><button class="btn ghost" id="mmClose">ปิด</button></div>
 </div></div>
 
 <div class="modal" id="menuModal"><div class="sheet menu">
@@ -406,7 +473,7 @@ const busy = on => $('#loading').classList.toggle('on', !!on);
 /* ---------- state ---------- */
 let session = LS.get('p4p_session', null);   // {id,name,role,token}
 let cfg = LS.get('p4p_cfg', null);           // {members,cats,items,maxBackdate}
-let S = { reqId:null, role:null, selMember:null, date:todayStr(), qty:{}, saved:{}, off:false, savedOff:false, cat:null,
+let S = { viewRole:null, aRole:'ALL', aMonth:todayStr().slice(0,7), aData:null, reqId:null, role:null, selMember:null, date:todayStr(), qty:{}, saved:{}, off:false, savedOff:false, cat:null,
           view:'record', calMonth:null, monthCache:{}, sumMonth:todayStr().slice(0,7) };
 
 /* =====================================================================
@@ -441,11 +508,27 @@ async function demoApi(p){
       if (db.pins[p.memberId]) return {ok:false, error:'ตั้ง PIN แล้ว'};
       if (!/^\d{4,6}$/.test(p.pin)) return {ok:false, error:'PIN ต้องเป็นตัวเลข 4–6 หลัก'};
       db.pins[p.memberId] = p.pin; demoSave(db);
-      return {ok:true, token:'demo', member:{id:me.id, name:me.name, role:me.role}};
+      return {ok:true, token:'demo', member:{id:me.id, name:me.name, role:me.role, isAdmin:me.id==='RN01'}};
     case 'login':
       if (!db.pins[p.memberId]) return {ok:false, needRegister:true, error:'ยังไม่ได้ตั้ง PIN'};
       if (db.pins[p.memberId] !== p.pin) return {ok:false, error:'PIN ไม่ถูกต้อง'};
-      return {ok:true, token:'demo', member:{id:me.id, name:me.name, role:me.role}};
+      return {ok:true, token:'demo', member:{id:me.id, name:me.name, role:me.role, isAdmin:me.id==='RN01'}};
+    case 'whoami': return {ok:true, member:{id:me.id, name:me.name, role:me.role, isAdmin:me.id==='RN01'}};
+    case 'adminOverview': {
+      if (p.memberId !== 'RN01') return {ok:false, error:'เฉพาะผู้ดูแลระบบ'};
+      const t = todayStr();
+      return {ok:true, month:p.month, members: mem.map(x => { const rs = db.rows.filter(r => r.mid===x.id);
+        const mr = rs.filter(r => r.month===p.month && r.code!=='OFF'); const byCat = {};
+        mr.forEach(r => byCat[r.cat] = (byCat[r.cat]||0) + r.pts);
+        return {id:x.id, name:x.name, role:x.role, registered:x.hasPin, total: mr.reduce((s,r)=>s+r.pts,0), byCat,
+          days: new Set(mr.map(r=>r.date)).size, today: rs.some(r=>r.date===t), last: rs.map(r=>r.date).sort().pop()||''}; })};
+    }
+    case 'adminMember': {
+      if (p.memberId !== 'RN01') return {ok:false, error:'เฉพาะผู้ดูแลระบบ'};
+      const tg = mem.find(x => x.id===p.targetId);
+      const r = await demoApi({action:'getMonth', memberId:p.targetId, month:p.month});
+      return Object.assign(r, {member:{id:tg.id, name:tg.name, role:tg.role}});
+    }
     case 'changePin':
       if (db.pins[p.memberId] !== p.oldPin) return {ok:false, error:'PIN เดิมไม่ถูกต้อง'};
       db.pins[p.memberId] = p.newPin; demoSave(db); return {ok:true};
@@ -520,8 +603,10 @@ async function refreshConfigSilently(){
       if ($('#scr-main').classList.contains('on')) { renderTabs(); renderPanel(); } }
   }catch(e){}
 }
-const myCats  = () => cfg.cats.filter(c => c.role === session.role);
-const myItems = () => cfg.items.filter(i => i.role === session.role);
+const viewRole = () => S.viewRole || session.role;
+const isPreview = () => viewRole() !== session.role;
+const myCats  = () => cfg.cats.filter(c => c.role === viewRole());
+const myItems = () => cfg.items.filter(i => i.role === viewRole());
 const itemBy  = code => cfg.items.find(i => i.code === code);
 
 /* =====================================================================
@@ -594,13 +679,13 @@ async function doRegister(){
   finally{ busy(false); }
 }
 function startSession(j){
-  session = {id:j.member.id, name:j.member.name, role:j.member.role, token:j.token};
+  session = {id:j.member.id, name:j.member.name, role:j.member.role, token:j.token, isAdmin:!!j.member.isAdmin};
   LS.set('p4p_session', session);
   openMain();
 }
 function doLogout(force){
   if (!force && isDirty() && !confirm('มีข้อมูลที่ยังไม่บันทึก ออกจากระบบเลยหรือไม่?')) return;
-  session = null; LS.del('p4p_session'); S.monthCache = {}; S.qty = {}; S.saved = {};
+  session = null; LS.del('p4p_session'); S.monthCache = {}; S.viewRole = null; S.aData = null; S.qty = {}; S.saved = {};
   closeModals(); goHome();
 }
 
@@ -613,9 +698,13 @@ async function openMain(){
   $('#uName').textContent = session.name;
   const rc = $('#uRole'); rc.textContent = ROLE_TH[session.role]; rc.className = 'chip ' + (session.role==='PN'?'pn':'');
   show('scr-main');
+  S.viewRole = null;
+  $('#navAdmin').style.display = session.isAdmin ? '' : 'none';
   S.cat = myCats()[0]?.id;
   setView('record');
   await loadDay(todayStr());
+  api('whoami').then(j => { if (j && j.ok){ session.isAdmin = !!j.member.isAdmin; LS.set('p4p_session', session);
+    $('#navAdmin').style.display = session.isAdmin ? '' : 'none'; if (!session.isAdmin && S.view==='admin') setView('record'); } }).catch(()=>{});
 }
 
 function isDirty(){ return Object.values(S.qty).some(q => q > 0); }
@@ -697,14 +786,14 @@ function setQty(code, q){
 }
 function renderTotals(){
   const n = Object.values(S.qty).filter(q => q > 0).length;
-  $('#btnSave').disabled = n === 0;
+  $('#btnSave').disabled = n === 0 || isPreview();
   $('#saveCnt').textContent = n;
 }
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
 
 async function saveDay(){
   const entries = Object.entries(S.qty).filter(([,q]) => q > 0).map(([code, qty]) => ({code, qty}));
-  if (!entries.length) return;
+  if (!entries.length || isPreview()) return;
   S.reqId = S.reqId || uuid();                     // ใช้ id เดิมถ้าส่งซ้ำหลังเน็ตหลุด → ไม่บันทึกซ้ำ
   const btn = $('#btnSave'); btn.disabled = true; busy(true);
   try{
@@ -739,6 +828,73 @@ function drawDayModal(j){
       <span class="q">${e.qty} × · ${nf(e.pts)}</span><button class="del" data-code="${esc(e.code)}" aria-label="ลบ">🗑</button></div>`; }).join('')
     : '<div class="empty">ยังไม่มีรายการ</div>';
   $('#dmTotal').textContent = es.length ? 'รวม ' + nf(j.total || 0) + ' คะแนน' : '';
+}
+
+/* =====================================================================
+   ADMIN
+   ===================================================================== */
+function renderPreviewBar(){
+  const pv = session && isPreview() && S.view === 'record';
+  $('#previewBar').style.display = pv ? '' : 'none';
+  if (pv) $('#pvText').textContent = 'ดูตัวอย่างแอป' + ROLE_TH[viewRole()] + ' (บันทึกไม่ได้)';
+}
+function openPreview(role){
+  S.viewRole = role === session.role ? null : role; S.qty = {};
+  S.cat = myCats()[0]?.id;
+  setView('record'); renderTabs(); renderPanel(); renderTotals(); renderPreviewBar();
+}
+async function renderAdmin(force){
+  const m = S.aMonth;
+  $('#aLabel').textContent = thMonth(m);
+  $('#aNext').disabled = m >= todayStr().slice(0,7);
+  $$('#aSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === S.aRole));
+  if (force || !S.aData || S.aData.month !== m){
+    busy(true);
+    try{ const j = await api('adminOverview', {month:m}); if (!j.ok) throw new Error(j.error); S.aData = j; }
+    catch(e){ toast(e.message || 'โหลดข้อมูลไม่ได้', 'err'); S.aData = {month:m, members:[]}; }
+    finally{ busy(false); }
+  }
+  drawAdminList();
+}
+function drawAdminList(){
+  const all = (S.aData.members || []).filter(x => S.aRole === 'ALL' || x.role === S.aRole);
+  const q = $('#aSearch').value.trim();
+  const list = all.filter(x => !q || x.name.includes(q)).sort((a,b) => b.total - a.total || a.name.localeCompare(b.name,'th'));
+  $('#aTotal').textContent = nf(all.reduce((s,x) => s + x.total, 0));
+  $('#aToday').textContent = all.filter(x => x.today).length + '/' + all.length;
+  $('#aReg').textContent = all.filter(x => x.registered).length + '/' + all.length;
+  const max = Math.max(1, ...list.map(x => x.total));
+  $('#aList').innerHTML = list.length ? list.map((x,i) => `<button class="mrow" data-id="${esc(x.id)}">
+      <span class="rk">${i+1}</span><span class="dot ${x.today?'on':''}"></span>
+      <span class="mi"><b>${esc(x.name)}</b>
+        <small><span class="rtag ${x.role}" style="margin:0 4px 0 0">${x.role==='RN'?'RN':'ผช.'}</span>${x.registered?'':'<span class="ntag" style="margin:0 4px 0 0">ยังไม่ลงทะเบียน</span>'}${x.days} วันที่ลงข้อมูล${x.last?' · ล่าสุด '+thDate(x.last).replace(/^วัน\S+ /,''):''}</small>
+        <span class="tr" style="display:block"><i style="width:${x.total/max*100}%;background:${x.role==='RN'?'var(--leaf)':'var(--teal)'}"></i></span></span>
+      <span class="pt">${nf(x.total)}</span></button>`).join('') : '<div class="empty">ไม่พบรายชื่อ</div>';
+}
+async function openMember(id){
+  busy(true);
+  try{
+    const j = await api('adminMember', {targetId:id, month:S.aMonth});
+    if (!j.ok) throw new Error(j.error);
+    $('#mmName').textContent = j.member.name;
+    $('#mmSub').textContent = ROLE_TH[j.member.role] + ' · ' + thMonth(S.aMonth);
+    $('#mmTotal').textContent = nf(j.total || 0);
+    const dk = Object.keys(j.days||{}).sort().reverse(), wd = dk.filter(k => j.days[k].pts > 0).length;
+    $('#mmDays').textContent = wd + ' วันที่ลงข้อมูล' + (wd ? ' · เฉลี่ย ' + nf(j.total/wd) + ' /วัน' : '');
+    const cats = cfg.cats.filter(c => c.role === j.member.role), mx = Math.max(1, ...cats.map(c => j.byCat?.[c.id] || 0));
+    $('#mmCats').innerHTML = cats.map(c => { const v = j.byCat?.[c.id] || 0;
+      return `<div class="bar"><div class="lab"><span>${esc(c.id.length<=1?c.id+' · ':'')}${esc(c.name)}</span><b>${nf(v)}</b></div>
+        <div class="tr"><i style="width:${v/mx*100}%;background:${esc(c.color)}"></i></div></div>`; }).join('');
+    $('#mmDayList').innerHTML = dk.length ? dk.map(k => { const d = j.days[k], dt = parse(k);
+      return `<button disabled style="color:inherit"><span class="d">${WD_S[dt.getDay()]} ${dt.getDate()}</span><span>${thDate(k).replace(/^วัน\S+ /,'')}</span>
+        ${d.pts>0 ? `<span class="p">${nf(d.pts)}</span>` : '<span class="offp">ไม่ได้ปฏิบัติงาน/ลา</span>'}</button>`; }).join('')
+      : '<div class="empty">ยังไม่มีข้อมูลในเดือนนี้</div>';
+    $('#mmTop').innerHTML = (j.items||[]).slice(0,10).map(i =>
+      `<div><b style="color:var(--muted);min-width:46px">${esc(i.code)}</b><span>${esc(i.name)}</span><span class="q">${i.qty} × · ${nf(i.pts)}</span></div>`).join('')
+      || '<div class="empty" style="display:block">—</div>';
+    $('#memModal').classList.add('on');
+  }catch(e){ toast(e.message || 'โหลดไม่ได้', 'err'); }
+  finally{ busy(false); }
 }
 
 /* =====================================================================
@@ -782,11 +938,16 @@ function setView(v){
   $$('.bottomnav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   $('#view-record').style.display = v==='record' ? '' : 'none';
   $('#view-summary').style.display = v==='summary' ? '' : 'none';
+  $('#view-admin').style.display = v==='admin' ? '' : 'none';
+  if (v !== 'record' && S.viewRole) { S.viewRole = null; S.qty = {}; S.cat = myCats()[0]?.id; renderTabs(); renderPanel(); }
+  renderPreviewBar();
   $('#btnSave').style.visibility = v==='record' ? '' : 'hidden';
   $('#dateBar').style.display = v==='record' ? '' : 'none';
+  $('#heroSum').style.display = v==='summary' ? '' : 'none';
   $('.hero').style.paddingBottom = v==='record' ? '' : '6px';
   $('#tabs').style.display = v==='record' ? '' : 'none';
   if (v === 'summary') renderSummary(true);
+  if (v === 'admin') renderAdmin(true);
   window.scrollTo(0,0);
 }
 async function renderSummary(force){
@@ -858,6 +1019,14 @@ $('#dmList').onclick = async e => {
     drawDayModal(j); delete S.monthCache[dmDate.slice(0,7)]; renderSummary(true); toast('ลบแล้ว', 'ok'); }
   catch(err){ toast(err.message || 'ลบไม่สำเร็จ', 'err'); } finally{ busy(false); }
 };
+$('#aPrev').onclick = () => { S.aMonth = shiftMonth(S.aMonth, -1); renderAdmin(true); };
+$('#aNext').onclick = () => { S.aMonth = shiftMonth(S.aMonth, 1); renderAdmin(true); };
+$('#aSeg').onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; S.aRole = b.dataset.r; $$('#aSeg button').forEach(x => x.classList.toggle('on', x===b)); drawAdminList(); };
+$('#aSearch').oninput = () => drawAdminList();
+$('#aList').onclick = e => { const b = e.target.closest('.mrow'); if (b) openMember(b.dataset.id); };
+$('#mmClose').onclick = closeModals;
+$$('[data-pv]').forEach(b => b.onclick = () => openPreview(b.dataset.pv));
+$('#pvExit').onclick = () => { S.viewRole = null; S.qty = {}; S.cat = myCats()[0]?.id; renderTabs(); renderPanel(); renderTotals(); renderPreviewBar(); };
 $('#btnMenu').onclick = () => $('#menuModal').classList.add('on');
 $('#mClose').onclick = closeModals;
 $('#mLogout').onclick = () => doLogout(false);
