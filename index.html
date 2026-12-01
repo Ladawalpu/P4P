@@ -461,6 +461,11 @@ const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate()+n); return ymd(d); };
 const todayStr = () => ymd(new Date());
+const openFrom = () => {                       // ปิดยอดเมื่อขึ้นเดือนใหม่ (+ วันผ่อนผันจากเซิร์ฟเวอร์)
+  const t = todayStr(), g = (cfg && cfg.graceDays) || 0;
+  if (+t.slice(8, 10) <= g) { const d = parse(t.slice(0, 8) + '01'); d.setMonth(d.getMonth() - 1); return ymd(d); }
+  return t.slice(0, 8) + '01';
+};
 const diffDays = (a, b) => Math.round((parse(a) - parse(b)) / 86400000);
 const nf = n => (Math.round(n*100)/100).toLocaleString('th-TH', {maximumFractionDigits:2});
 const thDate = s => { const d = parse(s); return 'วัน'+WD[d.getDay()]+' '+d.getDate()+' '+MTH[d.getMonth()]+' '+String(d.getFullYear()+543).slice(-2); };
@@ -507,7 +512,7 @@ async function demoApi(p){
   const me = mem.find(m => m.id === p.memberId);
   const fiscal = s => { const y=+s.slice(0,4), m=+s.slice(5,7); return m>=10?y+1:y; };
   switch(p.action){
-    case 'config': return {ok:true, members:mem, cats:DEFAULT_CATALOG.cats, items:DEFAULT_CATALOG.items, maxBackdate:35};
+    case 'config': return {ok:true, members:mem, cats:DEFAULT_CATALOG.cats, items:DEFAULT_CATALOG.items, graceDays:0};
     case 'register':
       if (db.pins[p.memberId]) return {ok:false, error:'ตั้ง PIN แล้ว'};
       if (!/^\d{4,6}$/.test(p.pin)) return {ok:false, error:'PIN ต้องเป็นตัวเลข 4–6 หลัก'};
@@ -592,10 +597,10 @@ async function loadConfig(force){
   try{
     const j = await api('config');
     if (!j.ok) throw new Error(j.error);
-    cfg = {members:j.members, cats:j.cats, items:j.items, maxBackdate:j.maxBackdate||35, ts:Date.now()};
+    cfg = {members:j.members, cats:j.cats, items:j.items, graceDays:j.graceDays||0, ts:Date.now()};
     LS.set('p4p_cfg', cfg);
   }catch(e){
-    if (!cfg) cfg = {members:[], cats:DEFAULT_CATALOG.cats, items:DEFAULT_CATALOG.items, maxBackdate:35};
+    if (!cfg) cfg = {members:[], cats:DEFAULT_CATALOG.cats, items:DEFAULT_CATALOG.items, graceDays:0};
     toast('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ใช้ข้อมูลที่บันทึกไว้', 'warn');
   }finally{ busy(false); }
   return cfg;
@@ -603,7 +608,7 @@ async function loadConfig(force){
 async function refreshConfigSilently(){
   try{
     const j = await api('config');
-    if (j.ok){ cfg = {members:j.members, cats:j.cats, items:j.items, maxBackdate:j.maxBackdate||35, ts:Date.now()}; LS.set('p4p_cfg', cfg);
+    if (j.ok){ cfg = {members:j.members, cats:j.cats, items:j.items, graceDays:j.graceDays||0, ts:Date.now()}; LS.set('p4p_cfg', cfg);
       if ($('#scr-main').classList.contains('on')) { renderTabs(); renderPanel(); } }
   }catch(e){}
 }
@@ -720,6 +725,7 @@ async function loadDay(date){
 
 async function changeDate(date){
   if (date === S.date) return;
+  if (date < openFrom()) { toast('ปิดยอดเดือนนี้แล้ว', 'warn'); return; }
   if (isDirty() && !confirm('มีข้อมูลที่ยังไม่บันทึก เปลี่ยนวันเลยหรือไม่?')) return;
   await loadDay(date);
 }
@@ -731,7 +737,7 @@ function renderDateBar(){
   if (back === 0){ tag.textContent = 'วันนี้'; tag.className = 'tag'; tag.style.display=''; }
   else { tag.textContent = 'ย้อนหลัง ' + back + ' วัน'; tag.className = 'tag back'; tag.style.display=''; }
   $('#dNext').disabled = S.date >= t;
-  $('#dPrev').disabled = back >= (cfg.maxBackdate || 35);
+  $('#dPrev').disabled = S.date <= openFrom();
 }
 
 function catTotal(catId){
@@ -816,12 +822,13 @@ async function saveDay(){
 }
 
 /* ---------- รายการที่บันทึกแล้วของวัน (ดู/ลบ) ---------- */
-let dmDate = null;
+let dmDate = null, dmClosed = false;
 async function openDayModal(date){
   dmDate = date;
   $('#dmTitle').textContent = thDate(date);
   $('#dmList').innerHTML = '<div class="empty">กำลังโหลด…</div>'; $('#dmTotal').textContent = '';
-  $('#dmAdd').style.display = diffDays(todayStr(), date) > (cfg.maxBackdate||35) ? 'none' : '';
+  dmClosed = date < openFrom();
+  $('#dmAdd').style.display = dmClosed ? 'none' : '';
   $('#dayModal').classList.add('on');
   try{ const j = await api('getDay', {date}); drawDayModal(j); }catch(e){ $('#dmList').innerHTML = '<div class="empty">โหลดไม่ได้</div>'; }
 }
@@ -829,7 +836,8 @@ function drawDayModal(j){
   const es = j.entries || [];
   $('#dmList').innerHTML = es.length ? es.map(e => { const it = itemBy(e.code);
     return `<div class="dayitem"><div class="nm"><b>${esc(e.code)}</b>${esc(it ? it.name : e.name || '')}</div>
-      <span class="q">${e.qty} × · ${nf(e.pts)}</span><button class="del" data-code="${esc(e.code)}" aria-label="ลบ">🗑</button></div>`; }).join('')
+      <span class="q">${e.qty} × · ${nf(e.pts)}</span>${dmClosed ? '' : `<button class="del" data-code="${esc(e.code)}" aria-label="ลบ">🗑</button>`}</div>`; }).join('')
+    + (dmClosed && es.length ? '<div class="empty" style="font-size:12.5px">🔒 ปิดยอดเดือนนี้แล้ว แก้ไขไม่ได้</div>' : '')
     : '<div class="empty">ยังไม่มีรายการ</div>';
   $('#dmTotal').textContent = es.length ? 'รวม ' + nf(j.total || 0) + ' คะแนน' : '';
 }
@@ -920,7 +928,7 @@ function openCal(){ S.calMonth = S.date.slice(0,7); $('#calModal').classList.add
 async function renderCal(){
   const [y, m] = S.calMonth.split('-').map(Number);
   $('#cLabel').textContent = MTH_FULL[m-1] + ' ' + (y+543);
-  const t = todayStr(), minD = addDays(t, -(cfg.maxBackdate||35));
+  const t = todayStr(), minD = openFrom();
   $('#cNext').disabled = S.calMonth >= t.slice(0,7);
   $('#cPrev').disabled = S.calMonth <= minD.slice(0,7);
   const draw = data => {
@@ -1022,7 +1030,7 @@ $('#dmClose').onclick = closeModals;
 $('#dmAdd').onclick = async () => { closeModals(); setView('record'); await changeDate(dmDate); };
 $('#dmList').onclick = async e => {
   const b = e.target.closest('.del'); if (!b) return;
-  if (diffDays(todayStr(), dmDate) > (cfg.maxBackdate||35)) { toast('เกินระยะเวลาที่แก้ไขย้อนหลังได้', 'warn'); return; }
+  if (dmDate < openFrom()) { toast('ปิดยอดเดือนนี้แล้ว แก้ไขไม่ได้', 'warn'); return; }
   if (!confirm('ลบรายการ ' + b.dataset.code + ' ของวันนี้ทั้งหมด?')) return;
   busy(true);
   try{ const j = await api('deleteEntries', {date:dmDate, code:b.dataset.code}); if (!j.ok) throw new Error(j.error);
