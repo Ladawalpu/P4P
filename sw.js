@@ -1,5 +1,5 @@
 // P4P Anes รายบุคคล — Service Worker
-const CACHE = 'p4p-person-v13';
+const CACHE = 'p4p-person-v15';
 const SHELL = ['./', './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png',
                './apple-touch-icon.png', './favicon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
