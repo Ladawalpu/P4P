@@ -217,6 +217,12 @@ input,select{font:inherit}
 .bar .tr i{display:block;height:100%;border-radius:99px}
 .daylist button{display:flex;width:100%;align-items:center;padding:10px 2px;border-bottom:1px solid #f5efe7;text-align:left}
 .daylist button:last-child{border-bottom:0}
+.daylist .chev{margin-left:8px;color:var(--muted);transition:transform .15s;display:inline-block}
+.daylist button.open .chev{transform:rotate(90deg)}
+.dayitems{background:#f7faf4;border-radius:10px;margin:2px 0 8px;padding:4px 10px}
+.dayitems div{display:flex;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px dashed #e4eadf}
+.dayitems div:last-child{border-bottom:0}
+.dayitems b{color:var(--leaf);min-width:46px}.dayitems .q{margin-left:auto;white-space:nowrap;color:var(--muted)}
 .daylist .d{width:62px;color:var(--muted);font-size:13px}
 .daylist .p{margin-left:auto;font-weight:600}
 .daylist .offp{margin-left:auto;font-size:12px;color:#fff;background:#7a8690;border-radius:99px;padding:1px 9px}
@@ -400,8 +406,8 @@ input,select{font:inherit}
   <div style="color:var(--muted);font-size:13px;margin:-6px 0 10px" id="mmSub"></div>
   <div class="bigcard" style="padding:14px 16px"><small>คะแนนรวม</small><div class="v" id="mmTotal">0</div><div class="row"><span id="mmDays"></span></div></div>
   <div class="card"><h4>แยกตามหมวด</h4><div id="mmCats"></div></div>
-  <div class="card"><h4>รายวัน</h4><div class="daylist" id="mmDayList"></div></div>
-  <div class="card"><h4>กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="mmTop"></div></div>
+  <div class="card"><h4>รายวัน <small style="color:var(--muted);font-weight:400">(แตะวันเพื่อดูรายข้อ)</small></h4><div class="daylist" id="mmDayList"></div></div>
+  <div class="card"><h4>รวมรายข้อทั้งเดือน</h4><div class="toplist" id="mmTop"></div></div>
   <div class="row2" style="margin-top:12px"><button class="btn ghost" id="mmClose">ปิด</button></div>
 </div></div>
 
@@ -541,6 +547,12 @@ async function demoApi(p){
         return {id:x.id, name:x.name, role:x.role, me:x.id===me.id, total: mr.reduce((s,r)=>s+r.pts,0),
           days: new Set(mr.map(r=>r.date)).size, today: rs.some(r=>r.date===t)}; })};
     }
+    case 'groupMember': {
+      const tg = mem.find(x => x.id===p.targetId);
+      if (tg.role !== me.role && me.id !== 'RN01') return {ok:false, error:'ดูได้เฉพาะสมาชิกในกลุ่มเดียวกัน'};
+      const r = await demoApi({action:'getMonth', memberId:p.targetId, month:p.month});
+      return Object.assign(r, {member:{id:tg.id, name:tg.name, role:tg.role}});
+    }
     case 'adminMember': {
       if (p.memberId !== 'RN01') return {ok:false, error:'เฉพาะผู้ดูแลระบบ'};
       const tg = mem.find(x => x.id===p.targetId);
@@ -588,9 +600,12 @@ async function demoApi(p){
         days[r.date] = days[r.date] || {pts:0, off:false};
         if (r.code==='OFF'){ days[r.date].off = true; return; }
         days[r.date].pts += r.pts; byCat[r.cat] = (byCat[r.cat]||0) + r.pts; total += r.pts;
+        const di = days[r.date].it = days[r.date].it || {}; di[r.code] = di[r.code] || {code:r.code, name:r.item, qty:0, pts:0};
+        di[r.code].qty += r.qty; di[r.code].pts += r.pts;
         byItem[r.code] = byItem[r.code] || {code:r.code, name:r.item, qty:0, pts:0};
         byItem[r.code].qty += r.qty; byItem[r.code].pts += r.pts;
       });
+      Object.values(days).forEach(d => { d.items = Object.values(d.it||{}).sort((a,b)=>a.code<b.code?-1:1); delete d.it; });
       return {ok:true, month:p.month, total, days, byCat, items:Object.values(byItem).sort((a,b)=>b.pts-a.pts)};
     }
   }
@@ -873,7 +888,7 @@ function applyAdminMode(){
   $('#aRegBox').parentNode.style.gridTemplateColumns = ad ? '' : '1fr 1fr';
   $('#aPvCard').style.display = ad ? '' : 'none';
   $('#aTotalLab').textContent = ad ? 'คะแนนรวมเดือนนี้' : 'คะแนนรวมของกลุ่ม';
-  $('#aHint').textContent = ad ? '(● เขียว = ลงข้อมูลวันนี้แล้ว · แตะชื่อเพื่อดูรายละเอียด)' : '(● เขียว = ลงข้อมูลวันนี้แล้ว)';
+  $('#aHint').textContent = '(● เขียว = ลงข้อมูลวันนี้แล้ว · แตะชื่อเพื่อดูรายละเอียด)';
   if (!ad) S.aRole = 'ALL';
 }
 async function renderAdmin(force){
@@ -898,7 +913,7 @@ function drawAdminList(){
   $('#aReg').textContent = all.filter(x => x.registered).length + '/' + all.length;
   const ad = !!session.isAdmin;
   const max = Math.max(1, ...list.map(x => x.total));
-  const row = (x,i) => `<button class="mrow${x.me?' me':''}" data-id="${esc(x.id)}" ${ad?'':'data-ro="1"'}>
+  const row = (x,i) => `<button class="mrow${x.me?' me':''}" data-id="${esc(x.id)}">
       <span class="rk">${i+1}</span><span class="dot ${x.today?'on':''}"></span>
       <span class="mi"><b>${esc(x.name)}${x.me?' <span class="metag">ฉัน</span>':''}</b>
         <small>${ad && !x.registered?'<span class="ntag" style="margin:0 4px 0 0">ยังไม่ลงทะเบียน</span>':''}${x.days} วันที่ลงข้อมูล${x.last?' · ล่าสุด '+thDate(x.last).replace(/^วัน\S+ /,''):''}</small>
@@ -915,7 +930,7 @@ function drawAdminList(){
 async function openMember(id){
   busy(true);
   try{
-    const j = await api('adminMember', {targetId:id, month:S.aMonth});
+    const j = await api(session.isAdmin ? 'adminMember' : 'groupMember', {targetId:id, month:S.aMonth});
     if (!j.ok) throw new Error(j.error);
     $('#mmName').textContent = j.member.name;
     $('#mmSub').textContent = ROLE_TH[j.member.role] + ' · ' + thMonth(S.aMonth);
@@ -927,10 +942,12 @@ async function openMember(id){
       return `<div class="bar"><div class="lab"><span>${esc(c.id.length<=1?c.id+' · ':'')}${esc(c.name)}</span><b>${nf(v)}</b></div>
         <div class="tr"><i style="width:${v/mx*100}%;background:${esc(c.color)}"></i></div></div>`; }).join('');
     $('#mmDayList').innerHTML = dk.length ? dk.map(k => { const d = j.days[k], dt = parse(k);
-      return `<button disabled style="color:inherit"><span class="d">${WD_S[dt.getDay()]} ${dt.getDate()}</span><span>${thDate(k).replace(/^วัน\S+ /,'')}</span>
-        ${d.pts>0 ? `<span class="p">${nf(d.pts)}</span>` : '<span class="offp">ไม่ได้ปฏิบัติงาน/ลา</span>'}</button>`; }).join('')
+      const its = d.items || [];
+      return `<button data-k="${k}" ${its.length?'':'disabled'} style="color:inherit"><span class="d">${WD_S[dt.getDay()]} ${dt.getDate()}</span><span>${thDate(k).replace(/^วัน\S+ /,'')}</span>
+        ${d.pts>0 ? `<span class="p">${nf(d.pts)}</span>${its.length?'<span class="chev">›</span>':''}` : '<span class="offp">ไม่ได้ปฏิบัติงาน/ลา</span>'}</button>`
+        + (its.length ? `<div class="dayitems" hidden>${its.map(i => `<div><b>${esc(i.code)}</b><span>${esc(i.name)}</span><span class="q">${nf(i.qty)} × · ${nf(i.pts)}</span></div>`).join('')}</div>` : ''); }).join('')
       : '<div class="empty">ยังไม่มีข้อมูลในเดือนนี้</div>';
-    $('#mmTop').innerHTML = (j.items||[]).slice(0,10).map(i =>
+    $('#mmTop').innerHTML = (j.items||[]).slice().sort((a,b) => a.code < b.code ? -1 : 1).map(i =>
       `<div><b style="color:var(--muted);min-width:46px">${esc(i.code)}</b><span>${esc(i.name)}</span><span class="q">${i.qty} × · ${nf(i.pts)}</span></div>`).join('')
       || '<div class="empty" style="display:block">—</div>';
     $('#memModal').classList.add('on');
@@ -1063,7 +1080,9 @@ $('#aPrev').onclick = () => { S.aMonth = shiftMonth(S.aMonth, -1); renderAdmin(t
 $('#aNext').onclick = () => { S.aMonth = shiftMonth(S.aMonth, 1); renderAdmin(true); };
 $('#aSeg').onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; S.aRole = b.dataset.r; $$('#aSeg button').forEach(x => x.classList.toggle('on', x===b)); drawAdminList(); };
 $('#aSearch').oninput = () => drawAdminList();
-$('#aList').onclick = e => { const b = e.target.closest('.mrow'); if (b && !b.dataset.ro) openMember(b.dataset.id); };
+$('#aList').onclick = e => { const b = e.target.closest('.mrow'); if (b) openMember(b.dataset.id); };
+$('#mmDayList').onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return;
+  const box = b.nextElementSibling; if (box && box.classList.contains('dayitems')) { box.hidden = !box.hidden; b.classList.toggle('open', !box.hidden); } };
 $('#mmClose').onclick = closeModals;
 $$('[data-pv]').forEach(b => b.onclick = () => openPreview(b.dataset.pv));
 $('#pvExit').onclick = () => { S.viewRole = null; S.qty = {}; S.cat = myCats()[0]?.id; renderTabs(); renderPanel(); renderTotals(); renderPreviewBar(); };
