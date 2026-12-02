@@ -153,6 +153,8 @@ input,select{font:inherit}
 .item.has .stepper button,.item.has .stepper input{color:#fff}
 .rule{font-size:12.5px;color:#6b5a45;background:#fff8e6;padding:10px 16px;border-top:1px solid #f3ede5}
 
+.mrow.me{background:#f3f9ef}.metag{font-size:11px;font-weight:600;background:var(--leaf);color:#fff;border-radius:99px;padding:1px 7px;margin-left:4px;vertical-align:2px}
+.mrow[data-ro]{cursor:default}
 .savecell{flex:1;display:flex;align-items:center;justify-content:flex-end;padding-right:14px}
 .bottomnav .savefab{flex:none;height:auto;flex-direction:row;display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:99px;background:var(--leaf);color:#fff;font-weight:600;font-size:15px;box-shadow:0 6px 16px rgba(23,51,38,.25);transition:opacity .2s,transform .15s}
 .savefab .cnt{background:var(--sun);color:var(--ink);border-radius:99px;min-width:20px;height:20px;padding:0 6px;font-size:12px;display:grid;place-items:center}
@@ -347,13 +349,13 @@ input,select{font:inherit}
         <button data-r="ALL" class="on">ทั้งหมด</button><button data-r="RN">วิสัญญีพยาบาล</button><button data-r="PN">ผู้ช่วยวิสัญญี</button>
       </div>
       <div class="stats">
-        <div class="stat hl"><small>คะแนนรวมเดือนนี้</small><b id="aTotal">0</b></div>
+        <div class="stat hl"><small id="aTotalLab">คะแนนรวมเดือนนี้</small><b id="aTotal">0</b></div>
         <div class="stat"><small>ลงข้อมูลวันนี้</small><b id="aToday">0</b></div>
-        <div class="stat"><small>ลงทะเบียนแล้ว</small><b id="aReg">0</b></div>
+        <div class="stat" id="aRegBox"><small>ลงทะเบียนแล้ว</small><b id="aReg">0</b></div>
       </div>
       <input class="search" id="aSearch" placeholder="🔍 ค้นหาชื่อ..." autocomplete="off">
-      <div class="card" style="margin-top:2px"><h4>คะแนนรายคน <small style="color:var(--muted);font-weight:400">(● เขียว = ลงข้อมูลวันนี้แล้ว · แตะชื่อเพื่อดูรายละเอียด)</small></h4><div id="aList"></div></div>
-      <div class="card"><h4>ดูหน้าแอปของแต่ละกลุ่ม</h4>
+      <div class="card" style="margin-top:2px"><h4>คะแนนรายคน <small style="color:var(--muted);font-weight:400" id="aHint">(● เขียว = ลงข้อมูลวันนี้แล้ว · แตะชื่อเพื่อดูรายละเอียด)</small></h4><div id="aList"></div></div>
+      <div class="card" id="aPvCard"><h4>ดูหน้าแอปของแต่ละกลุ่ม</h4>
         <div class="pvbtns"><button class="btn" data-pv="RN" style="background:var(--leaf)">วิสัญญีพยาบาล</button><button class="btn" data-pv="PN" style="background:var(--teal)">ผู้ช่วยวิสัญญี</button></div>
         <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">เปิดดูรายการ/หมวดคะแนนของกลุ่มนั้น (โหมดดูตัวอย่าง บันทึกไม่ได้)</p></div>
     </div>
@@ -368,9 +370,9 @@ input,select{font:inherit}
   </div>
 
   <nav class="bottomnav"><div class="in">
-    <button class="on" data-view="record"><span>✍️</span>เลือกข้อมูล</button>
+    <button class="on" data-view="record"><span>✍️</span>ลงข้อมูล</button>
     <button data-view="summary"><span>📊</span>สรุปของฉัน</button>
-    <button data-view="admin" id="navAdmin" style="display:none"><span>👑</span>ผู้ดูแล</button>
+    <button data-view="admin" id="navAdmin"><span id="navAdminIc">👥</span><em id="navAdminTx" style="font-style:normal">กลุ่มของฉัน</em></button>
     <div class="savecell"><button class="savefab" id="btnSave" disabled>💾 บันทึก <span class="cnt" id="saveCnt">0</span></button></div>
   </div></nav>
 </section>
@@ -531,6 +533,13 @@ async function demoApi(p){
         mr.forEach(r => byCat[r.cat] = (byCat[r.cat]||0) + r.pts);
         return {id:x.id, name:x.name, role:x.role, registered:x.hasPin, total: mr.reduce((s,r)=>s+r.pts,0), byCat,
           days: new Set(mr.map(r=>r.date)).size, today: rs.some(r=>r.date===t), last: rs.map(r=>r.date).sort().pop()||''}; })};
+    }
+    case 'groupOverview': {
+      const t = todayStr();
+      return {ok:true, month:p.month, members: mem.filter(x => x.role===me.role).map(x => { const rs = db.rows.filter(r => r.mid===x.id);
+        const mr = rs.filter(r => r.month===p.month && r.code!=='OFF');
+        return {id:x.id, name:x.name, role:x.role, me:x.id===me.id, total: mr.reduce((s,r)=>s+r.pts,0),
+          days: new Set(mr.map(r=>r.date)).size, today: rs.some(r=>r.date===t)}; })};
     }
     case 'adminMember': {
       if (p.memberId !== 'RN01') return {ok:false, error:'เฉพาะผู้ดูแลระบบ'};
@@ -708,12 +717,12 @@ async function openMain(){
   const rc = $('#uRole'); rc.textContent = ROLE_TH[session.role]; rc.className = 'chip ' + (session.role==='PN'?'pn':'');
   show('scr-main');
   S.viewRole = null;
-  $('#navAdmin').style.display = session.isAdmin ? '' : 'none';
+  applyAdminMode();
   S.cat = myCats()[0]?.id;
   setView('record');
   await loadDay(todayStr());
   api('whoami').then(j => { if (j && j.ok){ session.isAdmin = !!j.member.isAdmin; LS.set('p4p_session', session);
-    $('#navAdmin').style.display = session.isAdmin ? '' : 'none'; if (!session.isAdmin && S.view==='admin') setView('record'); } }).catch(()=>{});
+    applyAdminMode(); if (S.view==='admin') renderAdmin(true); } }).catch(()=>{});
 }
 
 function isDirty(){ return Object.values(S.qty).some(q => q > 0); }
@@ -855,6 +864,18 @@ function openPreview(role){
   S.cat = myCats()[0]?.id;
   setView('record'); renderTabs(); renderPanel(); renderTotals(); renderPreviewBar();
 }
+function applyAdminMode(){
+  const ad = !!session.isAdmin;
+  $('#navAdminIc').textContent = ad ? '👑' : '👥';
+  $('#navAdminTx').textContent = ad ? 'ผู้ดูแล' : 'กลุ่มของฉัน';
+  $('#aSeg').style.display = ad ? '' : 'none';
+  $('#aRegBox').style.display = ad ? '' : 'none';
+  $('#aRegBox').parentNode.style.gridTemplateColumns = ad ? '' : '1fr 1fr';
+  $('#aPvCard').style.display = ad ? '' : 'none';
+  $('#aTotalLab').textContent = ad ? 'คะแนนรวมเดือนนี้' : 'คะแนนรวมของกลุ่ม';
+  $('#aHint').textContent = ad ? '(● เขียว = ลงข้อมูลวันนี้แล้ว · แตะชื่อเพื่อดูรายละเอียด)' : '(● เขียว = ลงข้อมูลวันนี้แล้ว)';
+  if (!ad) S.aRole = 'ALL';
+}
 async function renderAdmin(force){
   const m = S.aMonth;
   $('#aLabel').textContent = thMonth(m);
@@ -862,7 +883,7 @@ async function renderAdmin(force){
   $$('#aSeg button').forEach(b => b.classList.toggle('on', b.dataset.r === S.aRole));
   if (force || !S.aData || S.aData.month !== m){
     busy(true);
-    try{ const j = await api('adminOverview', {month:m}); if (!j.ok) throw new Error(j.error); S.aData = j; }
+    try{ const j = await api(session.isAdmin ? 'adminOverview' : 'groupOverview', {month:m}); if (!j.ok) throw new Error(j.error); S.aData = j; }
     catch(e){ toast(e.message || 'โหลดข้อมูลไม่ได้', 'err'); S.aData = {month:m, members:[]}; }
     finally{ busy(false); }
   }
@@ -875,11 +896,12 @@ function drawAdminList(){
   $('#aTotal').textContent = nf(all.reduce((s,x) => s + x.total, 0));
   $('#aToday').textContent = all.filter(x => x.today).length + '/' + all.length;
   $('#aReg').textContent = all.filter(x => x.registered).length + '/' + all.length;
+  const ad = !!session.isAdmin;
   const max = Math.max(1, ...list.map(x => x.total));
-  const row = (x,i) => `<button class="mrow" data-id="${esc(x.id)}">
+  const row = (x,i) => `<button class="mrow${x.me?' me':''}" data-id="${esc(x.id)}" ${ad?'':'data-ro="1"'}>
       <span class="rk">${i+1}</span><span class="dot ${x.today?'on':''}"></span>
-      <span class="mi"><b>${esc(x.name)}</b>
-        <small>${x.registered?'':'<span class="ntag" style="margin:0 4px 0 0">ยังไม่ลงทะเบียน</span>'}${x.days} วันที่ลงข้อมูล${x.last?' · ล่าสุด '+thDate(x.last).replace(/^วัน\S+ /,''):''}</small>
+      <span class="mi"><b>${esc(x.name)}${x.me?' <span class="metag">ฉัน</span>':''}</b>
+        <small>${ad && !x.registered?'<span class="ntag" style="margin:0 4px 0 0">ยังไม่ลงทะเบียน</span>':''}${x.days} วันที่ลงข้อมูล${x.last?' · ล่าสุด '+thDate(x.last).replace(/^วัน\S+ /,''):''}</small>
         <span class="tr" style="display:block"><i style="width:${x.total/max*100}%;background:${x.role==='RN'?'var(--leaf)':'var(--teal)'}"></i></span></span>
       <span class="pt">${nf(x.total)}</span></button>`;
   let html = '';
@@ -1041,7 +1063,7 @@ $('#aPrev').onclick = () => { S.aMonth = shiftMonth(S.aMonth, -1); renderAdmin(t
 $('#aNext').onclick = () => { S.aMonth = shiftMonth(S.aMonth, 1); renderAdmin(true); };
 $('#aSeg').onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; S.aRole = b.dataset.r; $$('#aSeg button').forEach(x => x.classList.toggle('on', x===b)); drawAdminList(); };
 $('#aSearch').oninput = () => drawAdminList();
-$('#aList').onclick = e => { const b = e.target.closest('.mrow'); if (b) openMember(b.dataset.id); };
+$('#aList').onclick = e => { const b = e.target.closest('.mrow'); if (b && !b.dataset.ro) openMember(b.dataset.id); };
 $('#mmClose').onclick = closeModals;
 $$('[data-pv]').forEach(b => b.onclick = () => openPreview(b.dataset.pv));
 $('#pvExit').onclick = () => { S.viewRole = null; S.qty = {}; S.cat = myCats()[0]?.id; renderTabs(); renderPanel(); renderTotals(); renderPreviewBar(); };
