@@ -217,6 +217,10 @@ input,select{font:inherit}
 .bar .tr i{display:block;height:100%;border-radius:99px}
 .daylist button{display:flex;width:100%;align-items:center;padding:10px 2px;border-bottom:1px solid #f5efe7;text-align:left}
 .daylist button:last-child{border-bottom:0}
+.catok{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef1ea;font-size:14px}
+.catok:last-child{border-bottom:0}.catok i{width:10px;height:10px;border-radius:50%;flex:none}
+.catok .okp,.catok .nop{margin-left:auto;white-space:nowrap}
+.okp{color:var(--leaf);font-weight:700;font-size:13.5px;margin-left:auto}.nop{color:var(--muted)}
 .daylist .chev{margin-left:8px;color:var(--muted);transition:transform .15s;display:inline-block}
 .daylist button.open .chev{transform:rotate(90deg)}
 .dayitems{background:#f7faf4;border-radius:10px;margin:2px 0 8px;padding:4px 10px}
@@ -333,7 +337,7 @@ input,select{font:inherit}
     </div>
     <div class="herosum" id="heroSum" style="display:none">
       <div class="hmonth"><button class="nav" id="mPrev" aria-label="เดือนก่อนหน้า">‹</button><b id="mLabel">-</b><button class="nav" id="mNext" aria-label="เดือนถัดไป">›</button></div>
-      <small>คะแนนรวมเดือนนี้</small><div class="hv" id="sTotal">0</div>
+      <small id="sTotalLab">คะแนนรวมเดือนนี้</small><div class="hv" id="sTotal">0</div>
       <div class="hrow"><span id="sDays">0 วันที่ลงข้อมูล</span><span id="sAvg"></span></div>
     </div>
   </div></div>
@@ -371,7 +375,7 @@ input,select{font:inherit}
     <div class="sumwrap">
       <div class="card" style="margin-top:4px"><h4>แยกตามหมวด</h4><div id="sCats"></div></div>
       <div class="card"><h4>รายวัน <small style="color:var(--muted);font-weight:400">(แตะเพื่อดู/ลบรายการ)</small></h4><div class="daylist" id="sDaysList"></div></div>
-      <div class="card"><h4>กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="sTop"></div></div>
+      <div class="card"><h4 id="sTopLab">กิจกรรมที่ทำมากที่สุด</h4><div class="toplist" id="sTop"></div></div>
     </div>
   </div>
 
@@ -737,7 +741,7 @@ async function openMain(){
   setView('record');
   await loadDay(todayStr());
   api('whoami').then(j => { if (j && j.ok){ session.isAdmin = !!j.member.isAdmin; LS.set('p4p_session', session);
-    applyAdminMode(); if (S.view==='admin') renderAdmin(true); } }).catch(()=>{});
+    applyAdminMode(); if (S.view==='admin') renderAdmin(true); if (S.view==='summary') renderSummary(true); } }).catch(()=>{});
 }
 
 function isDirty(){ return Object.values(S.qty).some(q => q > 0); }
@@ -836,7 +840,9 @@ async function saveDay(){
     S.qty = {}; S.reqId = null;
     delete S.monthCache[S.date.slice(0,7)];
     renderTabs(); renderPanel(); renderTotals();
-    const msg = 'บันทึกแล้ว +' + nf(j.added || 0) + ' · รวม' + (S.date === todayStr() ? 'วันนี้ ' : 'วันนั้น ') + nf(j.dayTotal || 0) + ' คะแนน';
+    const msg = showPts()
+      ? 'บันทึกแล้ว +' + nf(j.added || 0) + ' · รวม' + (S.date === todayStr() ? 'วันนี้ ' : 'วันนั้น ') + nf(j.dayTotal || 0) + ' คะแนน'
+      : '✓ บันทึกแล้ว · ลงข้อมูล' + (S.date === todayStr() ? 'วันนี้' : 'วันนั้น') + 'เรียบร้อย';
     if (j.warnings && j.warnings.length) toast(msg + ' (' + j.warnings.join(' · ') + ')', 'warn', 6000);
     else toast(msg, 'ok', 3200);
   }catch(e){
@@ -860,10 +866,10 @@ function drawDayModal(j){
   const es = j.entries || [];
   $('#dmList').innerHTML = es.length ? es.map(e => { const it = itemBy(e.code);
     return `<div class="dayitem"><div class="nm"><b>${esc(e.code)}</b>${esc(it ? it.name : e.name || '')}</div>
-      <span class="q">${e.qty} × · ${nf(e.pts)}</span>${dmClosed ? '' : `<button class="del" data-code="${esc(e.code)}" aria-label="ลบ">🗑</button>`}</div>`; }).join('')
+      <span class="q">${showPts() ? e.qty + ' × · ' + nf(e.pts) : nf(e.qty) + ' ครั้ง'}</span>${dmClosed ? '' : `<button class="del" data-code="${esc(e.code)}" aria-label="ลบ">🗑</button>`}</div>`; }).join('')
     + (dmClosed && es.length ? '<div class="empty" style="font-size:12.5px">🔒 ปิดยอดเดือนนี้แล้ว แก้ไขไม่ได้</div>' : '')
     : '<div class="empty">ยังไม่มีรายการ</div>';
-  $('#dmTotal').textContent = es.length ? 'รวม ' + nf(j.total || 0) + ' คะแนน' : '';
+  $('#dmTotal').textContent = !es.length ? '' : showPts() ? 'รวม ' + nf(j.total || 0) + ' คะแนน' : '✓ ลงแล้ว ' + es.length + ' ข้อ';
 }
 
 /* =====================================================================
@@ -879,8 +885,11 @@ function openPreview(role){
   S.cat = myCats()[0]?.id;
   setView('record'); renderTabs(); renderPanel(); renderTotals(); renderPreviewBar();
 }
+const showPts = () => !!(session && session.isAdmin);   // สมาชิกทั่วไป: แสดง "ลงแล้ว" แทนคะแนน
 function applyAdminMode(){
   const ad = !!session.isAdmin;
+  $('#navAdmin').style.display = ad ? '' : 'none';
+  if (!ad && S.view === 'admin') setView('record');
   $('#navAdminIc').textContent = ad ? '👑' : '👥';
   $('#navAdminTx').textContent = ad ? 'ผู้ดูแล' : 'กลุ่มของฉัน';
   $('#aSeg').style.display = ad ? '' : 'none';
@@ -1014,10 +1023,29 @@ async function renderSummary(force){
   busy(true); const j = await getMonth(m, force); busy(false);
   const dayKeys = Object.keys(j.days||{}).sort().reverse();
   const workDays = dayKeys.filter(k => j.days[k].pts > 0).length;
-  $('#sTotal').textContent = nf(j.total || 0);
-  $('#sDays').textContent = workDays + ' วันที่ลงข้อมูล';
-  $('#sAvg').textContent = workDays ? 'เฉลี่ย ' + nf(j.total / workDays) + ' /วัน' : '';
-  const cats = myCats(), max = Math.max(1, ...cats.map(c => j.byCat?.[c.id] || 0));
+  const sp = showPts();
+  const nItems = (j.items||[]).reduce((s,i) => s + (Number(i.qty)||0), 0);
+  $('#sTotalLab').textContent = sp ? 'คะแนนรวมเดือนนี้' : 'วันที่ลงข้อมูลเดือนนี้';
+  $('#sTotal').textContent = sp ? nf(j.total || 0) : workDays + ' วัน';
+  $('#sDays').textContent = sp ? workDays + ' วันที่ลงข้อมูล' : (nItems ? '✓ ลงแล้ว ' + nf(nItems) + ' รายการ' : 'ยังไม่ได้ลงข้อมูล');
+  $('#sAvg').textContent = sp && workDays ? 'เฉลี่ย ' + nf(j.total / workDays) + ' /วัน' : '';
+  $('#sTopLab').textContent = sp ? 'กิจกรรมที่ทำมากที่สุด' : 'รายการที่ลงในเดือนนี้';
+  const cats = myCats();
+  if (!sp) {
+    const cnt = {}; (j.items||[]).forEach(i => { const it = itemBy(i.code), c = it ? it.cat : (i.cat || ''); cnt[c] = (cnt[c]||0) + (Number(i.qty)||0); });
+    $('#sCats').innerHTML = cats.map(c => { const n = cnt[c.id] || 0;
+      return `<div class="catok"><i style="background:${esc(c.color)}"></i><span>${esc(c.id.length<=1?c.id+' · ':'')}${esc(c.name)}</span>
+        ${n ? `<b class="okp">✓ ลงแล้ว ${nf(n)} รายการ</b>` : '<span class="nop">—</span>'}</div>`; }).join('');
+    $('#sDaysList').innerHTML = dayKeys.length ? dayKeys.map(k => { const d = j.days[k], dt = parse(k);
+      return `<button data-d="${k}"><span class="d">${WD_S[dt.getDay()]} ${dt.getDate()}</span><span>${thDate(k).replace(/^วัน\S+ /,'')}</span>
+        ${d.pts>0 ? '<span class="okp">✓ ลงแล้ว</span>' : '<span class="offp">ไม่ได้ปฏิบัติงาน/ลา</span>'}</button>`; }).join('')
+      : '<div class="empty">ยังไม่มีข้อมูลในเดือนนี้</div>';
+    $('#sTop').innerHTML = (j.items||[]).slice().sort((a,b) => a.code < b.code ? -1 : 1).map(i =>
+      `<div><b style="color:var(--muted);min-width:46px">${esc(i.code)}</b><span>${esc(i.name)}</span><span class="q">${nf(i.qty)} ครั้ง</span></div>`).join('')
+      || '<div class="empty" style="display:block">—</div>';
+    return;
+  }
+  const max = Math.max(1, ...cats.map(c => j.byCat?.[c.id] || 0));
   $('#sCats').innerHTML = cats.map(c => { const v = j.byCat?.[c.id] || 0;
     return `<div class="bar"><div class="lab"><span>${esc(c.id.length<=1?c.id+' · ':'')}${esc(c.name)}</span><b>${nf(v)}</b></div>
       <div class="tr"><i style="width:${v/max*100}%;background:${esc(c.color)}"></i></div></div>`; }).join('');
